@@ -12,3 +12,6 @@ class Config:
     CRESCONTENT_URL = os.environ.get("CRESCONTENT_URL", "https://crescontent.com").strip().rstrip("/")
     CRESCONTENT_SITE_ID = os.environ.get("CRESCONTENT_SITE_ID", "").strip()
     CRESCONTENT_VERIFY = os.environ.get("CRESCONTENT_VERIFY", "").strip()
+    # "Continue with LinkedIn" on Log in and Sign up. On unless LINKEDIN_LOGIN is set to
+    # 0/false/no/off, e.g. if the LinkedIn app or the Supabase provider stops working.
+    LINKEDIN_LOGIN = os.environ.get("LINKEDIN_LOGIN", "true").strip().lower() not in ("0", "false", "no", "off")

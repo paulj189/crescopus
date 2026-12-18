@@ -1,7 +1,7 @@
 {# "Continue with Google / LinkedIn / GitHub" buttons, shared by Log in and Sign up.
    Logos are the providers' official artwork, saved in static/img/social/. #}
 <div class="cx-social">
-  {% for key, label in [("google", "Google"), ("linkedin", "LinkedIn"), ("github", "GitHub")] %}
+  {% for key, label in social_providers %}
   {% set logo = social_logo(key) %}
   <a class="cx-social-btn" href="{{ url_for('auth.social_start', provider=key) }}">
     <span class="cx-social-logo">{% if logo %}<img src="{{ logo }}" alt="" width="24" height="24">{% endif %}</span>

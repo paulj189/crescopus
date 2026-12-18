@@ -98,6 +98,15 @@ PROVIDERS = {
     "linkedin": ("linkedin_oidc", "LinkedIn"),
     "github": ("github", "GitHub"),
 }
+
+
+def _enabled_providers():
+    """The sign-in options switched on, in display order. LinkedIn follows LINKEDIN_LOGIN."""
+    from flask import current_app
+
+    return [k for k in PROVIDERS if k != "linkedin" or current_app.config.get("LINKEDIN_LOGIN", True)]
+
+
 PHOTO_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 PHOTO_MAX_BYTES = 2 * 1024 * 1024
 
@@ -114,7 +123,8 @@ def _social_logos():
             if os.path.isfile(os.path.join(folder, f"{provider}.{ext}")):
                 return url_for("static", filename=f"img/social/{provider}.{ext}")
         return None
-    return {"social_logo": social_logo}
+    providers = [(k, PROVIDERS[k][1]) for k in _enabled_providers()]
+    return {"social_logo": social_logo, "social_providers": providers}
 
 
 def _fresh_client():
@@ -140,7 +150,7 @@ def _start_session(auth_session, user):
 
 @auth_bp.route("/social/<provider>")
 def social_start(provider):
-    if provider not in PROVIDERS:
+    if provider not in _enabled_providers():
         flash("That sign-in option isn't available.", "error")
         return redirect(url_for("auth.login"))
     supabase_name, label = PROVIDERS[provider]
