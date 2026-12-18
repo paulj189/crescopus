@@ -76,7 +76,7 @@ partnership started while Crescopus is free stays free for its lifetime" — and
 plan to make each user's first project free. They currently say different things.)*
 
 **As is.** Crescopus is provided "as is", without warranty of any kind. To the fullest extent
-permitted by law, Crescopus and Paul Johnson accept no liability for any loss, dispute or lost
+permitted by law, Crescopus and Crescodigo Limited accept no liability for any loss, dispute or lost
 revenue arising from a partnership, plan, ledger, or use of the platform. Nothing in these
 terms limits liability that can't be limited by law.
 
@@ -112,5 +112,5 @@ the partner keep it, with the leaver's name removed, that's a small database cha
 this sentence would change to match.)*
 
 **Your rights.** Under UK GDPR you can ask for a copy of your data, ask us to correct or delete
-it, or object to how it's used, by contacting Paul Johnson at [CONTACT EMAIL]. You can also
+it, or object to how it's used, by contacting Crescodigo Limited at [CONTACT EMAIL]. You can also
 complain to the Information Commissioner's Office (ico.org.uk).

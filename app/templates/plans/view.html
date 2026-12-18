@@ -1,25 +1,25 @@
 {% extends "base.html" %}
 {% from "plans/_sections.html" import plan_sections %}
-{% block title %}CrescoPlan — {{ listing.title }} — Crescopus{% endblock %}
+{% block title %}Goals — {{ listing.title }} — Crescopus{% endblock %}
 {% block main_class %}app-main-wide{% endblock %}
 {% block content %}
-{% set active = partnership.status in ("trial", "formalised") %}
+{% set active = partnership.status in active_statuses %}
 {% set both_agreed = builder_agreed and grower_agreed %}
 
 <div class="cu-plan-head">
   <div>
     <p class="cu-plan-kicker">{{ listing.title }} · {{ builder.full_name }} &amp; {{ grower.full_name }}</p>
-    <h1>CrescoPlan</h1>
+    <h1>Goals</h1>
     <p class="cu-muted cu-small">
       Version {{ plan.version }}{% if plan.version > 1 and updated_by_name %} · last edited by {{ updated_by_name }}, {{ plan.updated_at | short_date }}{% endif %}
     </p>
   </div>
   <div class="cu-plan-head-actions">
     <a class="cu-btn cu-btn-secondary" href="{{ url_for('plans.history', partnership_id=partnership.id) }}">History</a>
-    {% if active %}<a class="cu-btn cu-btn-primary cu-hide-mobile" href="{{ url_for('plans.edit', partnership_id=partnership.id) }}">Edit plan</a>{% endif %}
+    {% if active %}<a class="cu-btn cu-btn-primary cu-hide-mobile" href="{{ url_for('plans.edit', partnership_id=partnership.id) }}">Edit goals</a>{% endif %}
   </div>
 </div>
-{% set cresco_tab = "plan" %}{% include "partnerships/_cresco_tabs.html" %}
+{% set cresco_tab = "goals" %}{% include "partnerships/_cresco_tabs.html" %}
 
 {% if not active %}
   <p class="cu-conflict">This partnership has ended{% if partnership.end_reason or partnership.disconnect_reason %}: “{{ partnership.end_reason or partnership.disconnect_reason }}”{% endif %}. The plan and its history are kept here, read-only.</p>
@@ -102,7 +102,7 @@
 
 {% if active %}
 <div class="cu-plan-bar">
-  <a class="cu-btn cu-btn-secondary" href="{{ url_for('plans.edit', partnership_id=partnership.id) }}">Edit plan</a>
+  <a class="cu-btn cu-btn-secondary" href="{{ url_for('plans.edit', partnership_id=partnership.id) }}">Edit goals</a>
   {% if not i_agreed and not is_empty %}<a class="cu-btn cu-btn-primary" href="#agree">Agree to v{{ plan.version }}</a>{% endif %}
 </div>
 {% endif %}

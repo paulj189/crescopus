@@ -219,15 +219,15 @@ values
 insert into partnerships (id, listing_id, developer_id, grower_id, status, started_at, ended_at, ended_by, end_reason)
 values
   ('c0de0000-0000-4000-8000-000000000201', 'c0de0000-0000-4000-8000-000000000101',
-   'c0de0000-0000-4000-8000-000000000001', 'c0de0000-0000-4000-8000-000000000011', 'trial', now() - interval '40 days', null, null, null),
+   'c0de0000-0000-4000-8000-000000000001', 'c0de0000-0000-4000-8000-000000000011', 'exploring', now() - interval '40 days', null, null, null),
   ('c0de0000-0000-4000-8000-000000000202', 'c0de0000-0000-4000-8000-000000000102',
-   'c0de0000-0000-4000-8000-000000000002', 'c0de0000-0000-4000-8000-000000000012', 'trial', now() - interval '60 days', null, null, null),
+   'c0de0000-0000-4000-8000-000000000002', 'c0de0000-0000-4000-8000-000000000012', 'exploring', now() - interval '60 days', null, null, null),
   ('c0de0000-0000-4000-8000-000000000203', 'c0de0000-0000-4000-8000-000000000103',
-   'c0de0000-0000-4000-8000-000000000003', 'c0de0000-0000-4000-8000-000000000013', 'trial', now() - interval '1 day', null, null, null),
+   'c0de0000-0000-4000-8000-000000000003', 'c0de0000-0000-4000-8000-000000000013', 'exploring', now() - interval '1 day', null, null, null),
   ('c0de0000-0000-4000-8000-000000000204', 'c0de0000-0000-4000-8000-000000000105',
-   'c0de0000-0000-4000-8000-000000000005', 'c0de0000-0000-4000-8000-000000000011', 'trial', now() - interval '50 days', null, null, null),
+   'c0de0000-0000-4000-8000-000000000005', 'c0de0000-0000-4000-8000-000000000011', 'exploring', now() - interval '50 days', null, null, null),
   ('c0de0000-0000-4000-8000-000000000205', 'c0de0000-0000-4000-8000-000000000106',
-   'c0de0000-0000-4000-8000-000000000006', 'c0de0000-0000-4000-8000-000000000012', 'trial', now() - interval '90 days',
+   'c0de0000-0000-4000-8000-000000000006', 'c0de0000-0000-4000-8000-000000000012', 'exploring', now() - interval '90 days',
    now() - interval '10 days', 'c0de0000-0000-4000-8000-000000000006', 'We''ve decided to pause marketing for now. Thanks for your help.');
 
 

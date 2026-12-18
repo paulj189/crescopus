@@ -65,7 +65,7 @@ $$;
 insert into partnerships (id, listing_id, developer_id, grower_id, status, started_at)
 values ('c0de0000-0000-4000-8000-000000000301', 'c0de0000-0000-4000-8000-000000000102',
         'c0de0000-0000-4000-8000-000000000002', 'c0de0000-0000-4000-8000-000000000012',
-        'trial', '2026-09-01 10:00+01');
+        'exploring', '2026-09-01 10:00+01');
 
 update cresco_plans set
   agreed_needs_html  = '<ul><li><strong>Builder:</strong> app store optimisation and a paid ads test</li><li><strong>Grower:</strong> access to download and revenue figures</li></ul>',

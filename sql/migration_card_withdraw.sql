@@ -60,7 +60,7 @@ begin
     select 1 from unnest(v_ids) as x(pid)
      where not exists (
        select 1 from partnerships p
-        where p.id = x.pid and p.status in ('trial', 'formalised')
+        where p.id = x.pid and p.status in ('exploring', 'formalised', 'trial')
           and ((p_listing_id is not null and p.listing_id = p_listing_id)
                or (p_listing_id is null and p.grower_id = v_me))
      )
@@ -86,7 +86,7 @@ begin
 
   update partnerships
      set status = 'ended', ended_at = now(), ended_by = v_me, end_reason = left(trim(p_reason), 1000)
-   where id = any(v_ids) and status in ('trial', 'formalised');
+   where id = any(v_ids) and status in ('exploring', 'formalised', 'trial');
   get diagnostics v_ended = row_count;
 
   return jsonb_build_object('declined', v_declined, 'ended', v_ended);

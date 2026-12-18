@@ -3,19 +3,20 @@ the partnership. The plan and ledger live in app/plans and app/ledger.
 
 The old Trial / Formalise / revenue-terms steps (CrescoPacts) are retired. Their
 addresses still work but lead to the CrescoPlan, so old links and bookmarks
-don't break. Partnerships stored as "trial" or "formalised" are both simply
-active now.
+don't break. Partnerships stored as "exploring" (formerly "trial") or "formalised"
+are all simply active now.
 """
 from datetime import datetime, timezone
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile, mark_partnership_read, get_unread_partnerships
+from app.constants import ACTIVE_STATUSES
 
 partnerships_bp = Blueprint(
     "partnerships", __name__, url_prefix="/partnerships", template_folder="../templates/partnerships"
 )
 
-ACTIVE = ("trial", "formalised")
+ACTIVE = ACTIVE_STATUSES
 
 
 def _require_party(partnership, profile):
@@ -31,7 +32,7 @@ def _get(partnership_id):
 @partnerships_bp.route("/")
 @login_required
 def inbox():
-    """Messages: one conversation per Cresco, newest first, unread ones marked."""
+    """Messages: one conversation per CrescoPlan, newest first, unread ones marked."""
     from app.plans.routes import plan_summaries  # imported here to avoid a circular import
 
     profile = current_profile()
@@ -120,7 +121,7 @@ def send_message(partnership_id):
 @partnerships_bp.route("/<partnership_id>/end", methods=["GET", "POST"])
 @login_required
 def end(partnership_id):
-    """End the partnership. Works the same whatever its old trial/formalised status."""
+    """End the partnership. Works the same whatever its exploring/formalised status."""
     profile = current_profile()
     partnership = _get(partnership_id)
     if not _require_party(partnership, profile):

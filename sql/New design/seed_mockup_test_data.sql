@@ -155,7 +155,7 @@ values
 insert into partnerships (id, listing_id, developer_id, grower_id, status, started_at)
 values ('c0de0000-0000-4000-8000-000000000201', 'c0de0000-0000-4000-8000-000000000101',
         'c0de0000-0000-4000-8000-000000000001', 'c0de0000-0000-4000-8000-000000000011',
-        'trial', '2026-10-01');
+        'exploring', '2026-10-01');
 
 
 -- ---------- CrescoPlan: version 3, Grower agreed, Builder to review --
