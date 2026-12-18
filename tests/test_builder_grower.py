@@ -143,3 +143,11 @@ def test_accept_still_starts_exploring_plan(client, people):
     res = client.post(f"/connect/{REQ}/accept")
     assert res.status_code == 302 and "/plans/" in res.headers["Location"]
     assert people.rows("partnerships")[0]["status"] == "exploring"
+
+
+def test_home_card_heading_singular_and_plural(client, people):
+    sign_in(client, BUILDER)
+    _listing(people, APP1, "Appy")
+    assert "Your app card</h2>" in client.get("/dashboard/").get_data(as_text=True)
+    _listing(people, APP2, "Second App")
+    assert "Your app cards</h2>" in client.get("/dashboard/").get_data(as_text=True)
