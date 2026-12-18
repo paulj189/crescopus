@@ -155,3 +155,43 @@ def test_settings_title_is_plain(client, pair):
     title = page.split("<title>")[1].split("</title>")[0]
     assert title.strip() == "Account — Crescopus"
     assert page.count('id="close-account"') == 1
+
+
+# ---- one pending request per app and grower ---------------------------------------------
+@pytest.fixture()
+def grower_signed_in(client, db):
+    add_profile(db, BUILDER, builder=True, full_name="Bea Builder")
+    add_profile(db, GROWER, grower=True, full_name="Gus Grower")
+    db.rows("listings").append({"id": LISTING, "developer_id": BUILDER, "title": "Appy"})
+    sign_in(client, GROWER)
+    return db
+
+
+def test_second_request_while_pending_sends_nothing(client, grower_signed_in, sent):
+    form = {"consent_acknowledged": "1", "message": "Hello"}
+    client.post(f"/connect/listing/{LISTING}/new", data=form)
+    client.post(f"/connect/listing/{LISTING}/new", data=form)
+    assert len(grower_signed_in.rows("connection_requests")) == 1
+    assert len(sent) == 1
+
+
+def test_double_click_clash_in_database_sends_nothing(client, grower_signed_in, sent, monkeypatch):
+    """Two posts racing past the page check: the unique index refuses the second insert."""
+    from tests import fake_supabase
+    real = fake_supabase.Query.execute
+
+    def refuse_insert(self):
+        if self.table == "connection_requests" and self.action == "insert":
+            raise Exception('duplicate key value violates unique constraint "connection_requests_one_pending" (23505)')
+        return real(self)
+    monkeypatch.setattr(fake_supabase.Query, "execute", refuse_insert)
+    res = client.post(f"/connect/listing/{LISTING}/new", data={"consent_acknowledged": "1", "message": "Hello"})
+    assert res.status_code == 302 and res.headers["Location"].endswith(f"/connect/listing/{LISTING}/new")
+    assert sent == []
+
+
+def test_migration_adds_one_pending_index():
+    from pathlib import Path
+    sql = Path("sql/migration_attention_emails.sql").read_text()
+    assert "create unique index if not exists connection_requests_one_pending" in sql
+    assert "where status = 'pending'" in sql

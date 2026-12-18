@@ -21,3 +21,18 @@ create table if not exists message_email_notices (
 
 alter table message_email_notices enable row level security;
 -- No policies: only the secret-key (service role) client reads or writes it.
+
+-- ---------------------------------------------------------------------
+-- One pending connection request per app and grower, whoever sent it.
+-- Stops a fast double-click on Send creating two requests (and two emails).
+-- Any duplicates already pending: keep the newest, mark older ones withdrawn.
+-- ---------------------------------------------------------------------
+update connection_requests c set status = 'withdrawn'
+where c.status = 'pending'
+  and exists (select 1 from connection_requests n
+              where n.listing_id = c.listing_id and n.grower_id = c.grower_id
+                and n.status = 'pending'
+                and (n.created_at, n.id) > (c.created_at, c.id));
+
+create unique index if not exists connection_requests_one_pending
+  on connection_requests (listing_id, grower_id) where status = 'pending';
