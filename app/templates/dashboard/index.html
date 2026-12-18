@@ -74,7 +74,7 @@
 <section class="cu-dash-section">
   {% if profile.is_developer %}
     <div class="cu-panel-row">
-      <h2 class="cu-plan-h">Your app cards</h2>
+      <h2 class="cu-plan-h">{{ "Your app card" if my_apps | length == 1 else "Your app cards" }}</h2>
     </div>
     {% if my_apps %}
     <div class="cu-grid">
