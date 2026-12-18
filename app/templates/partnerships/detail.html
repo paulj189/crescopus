@@ -36,6 +36,17 @@
   {% endif %}
 </div>
 
+{% if partnership.status in active_statuses and not partnership.pause_requested_by %}
+<details class="cu-small cu-end-link" id="pause">
+  <summary>Need a break? Ask to pause this CrescoPlan</summary>
+  <form method="POST" action="{{ url_for('partnerships.request_pause', partnership_id=partnership.id) }}">
+    <p class="cu-muted">It pauses once your partner agrees. Messages stay open; goals, revenue and ledger are frozen until one of you resumes it.</p>
+    <label for="pause_reason">Reason (optional, your partner will see it)</label>
+    <textarea id="pause_reason" name="pause_reason" rows="2" maxlength="500"></textarea>
+    <button type="submit" class="cu-btn cu-btn-secondary">Ask to pause</button>
+  </form>
+</details>
+{% endif %}
 {% if active %}
 <p class="cu-small cu-end-link">
   Not working out? <a href="{{ url_for('partnerships.end', partnership_id=partnership.id) }}">End this partnership</a>

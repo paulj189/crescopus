@@ -1,0 +1,27 @@
+{# Pause state of a CrescoPlan, shown under the tabs on Goals, Revenue, Ledger and Messages. #}
+{% set me = session.get("user_id") %}
+{% if partnership.status == paused_status %}
+  <div class="cu-conflict cu-pause" id="pause">
+    <p><b>This CrescoPlan is paused</b>{% if partnership.paused_at %} since {{ partnership.paused_at | short_date }}{% endif %}{% if partnership.pause_reason %}: “{{ partnership.pause_reason }}”{% endif %}.
+      Messages stay open; goals, revenue and ledger are frozen. Either of you can resume it.</p>
+    <form method="POST" action="{{ url_for('partnerships.resume', partnership_id=partnership.id) }}">
+      <button type="submit" class="cu-btn cu-btn-primary">Resume this CrescoPlan</button>
+    </form>
+  </div>
+{% elif partnership.status in active_statuses and partnership.pause_requested_by %}
+  <div class="cu-conflict cu-pause" id="pause">
+    {% if partnership.pause_requested_by == me %}
+      <p>You asked to pause this CrescoPlan{% if partnership.pause_reason %}: “{{ partnership.pause_reason }}”{% endif %}. It pauses once your partner agrees.</p>
+      <form method="POST" action="{{ url_for('partnerships.cancel_pause', partnership_id=partnership.id) }}">
+        <button type="submit" class="cu-btn cu-btn-secondary">Withdraw the request</button>
+      </form>
+    {% else %}
+      <p><b>Your partner asked to pause this CrescoPlan</b>{% if partnership.pause_reason %}: “{{ partnership.pause_reason }}”{% endif %}.
+        While paused, messages stay open and goals, revenue and ledger are frozen. Either of you can resume it later.</p>
+      <form method="POST" action="{{ url_for('partnerships.respond_pause', partnership_id=partnership.id) }}" class="cu-led-form-actions">
+        <button type="submit" name="answer" value="agree" class="cu-btn cu-btn-primary">Agree to pause</button>
+        <button type="submit" name="answer" value="decline" class="cu-btn cu-btn-secondary">Keep going</button>
+      </form>
+    {% endif %}
+  </div>
+{% endif %}

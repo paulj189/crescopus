@@ -163,6 +163,7 @@ def test_badge_counts_only_active_plans(client, people):
     _plan(people, "exploring")
     _plan(people, "formalised")
     _plan(people, "ended")
+    _plan(people, "paused")
     _plan(people, "disconnected")
     sign_in(client, GROWER)
     grid = client.get("/browse/").get_data(as_text=True)

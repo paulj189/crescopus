@@ -18,7 +18,7 @@ plans_bp = Blueprint("plans", __name__, url_prefix="/plans")
 
 ROLES = [("builder", "Builder"), ("grower", "Grower"), ("both", "Both")]
 STATUSES = [("not_started", "Not started"), ("in_progress", "In progress"), ("done", "Done")]
-from app.constants import ACTIVE_STATUSES, CURRENCY_SYMBOLS
+from app.constants import ACTIVE_STATUSES, CURRENCY_SYMBOLS, PAUSED
 
 
 # ---------- template helpers ----------
@@ -88,7 +88,7 @@ def _load(partnership_id):
     profile = current_profile()
     supabase = get_supabase()
     rows = (supabase.table("partnerships")
-            .select("id,status,listing_id,developer_id,grower_id,started_at,end_reason,disconnect_reason,listings(id,title)")
+            .select("*,listings(id,title)")
             .eq("id", partnership_id).execute().data)
     if not rows or not profile or profile["id"] not in (rows[0]["developer_id"], rows[0]["grower_id"]):
         return None
@@ -141,7 +141,7 @@ def _ledger_summary(partnership_id):
 # ---------- pages ----------
 
 def plan_summaries(supabase, profile):
-    """One summary per active plan the person is in, most urgent first.
+    """One summary per plan the person is in (active, paused or ended), most urgent first.
     Used by My plans, the dashboard and the menu badge."""
     partnerships = (supabase.table("partnerships")
                     .select("id,status,developer_id,grower_id,listings(title),cresco_plans(id,version,updated_at,plan_signoffs(profile_id,version))")
@@ -161,7 +161,9 @@ def plan_summaries(supabase, profile):
         other_id = p["developer_id"] if p["grower_id"] == profile["id"] else p["grower_id"]
         me_ok = signed.get(profile["id"]) == plan["version"]
         other_ok = signed.get(other_id) == plan["version"]
-        if p["status"] not in ACTIVE_STATUSES:
+        if p["status"] == PAUSED:
+            state = ("paused", "Paused")
+        elif p["status"] not in ACTIVE_STATUSES:
             state = ("ended", "Ended")
         elif me_ok and other_ok:
             state = ("agreed", "Agreed by both")
@@ -176,9 +178,10 @@ def plan_summaries(supabase, profile):
             "with": names.get(other_id, "Partner"),
             "with_role": "Grower" if p["developer_id"] == profile["id"] else "Builder",
             "version": plan["version"], "updated_at": plan.get("updated_at"), "state": state,
-            "active": state[0] != "ended",
+            "active": state[0] not in ("ended", "paused"),
+            "open": state[0] != "ended",  # active or paused: messages still open
         })
-    order = {"you": 0, "draft": 1, "them": 2, "agreed": 3, "ended": 4}
+    order = {"you": 0, "draft": 1, "them": 2, "agreed": 3, "paused": 4, "ended": 5}
     items.sort(key=lambda i: (order[i["state"][0]], i["title"].lower()))
     return items
 
@@ -235,7 +238,9 @@ def edit(partnership_id):
         flash("That plan isn't available to you.", "error")
         return redirect(url_for("plans.index"))
     if ctx["partnership"]["status"] not in ACTIVE_STATUSES:
-        flash("This partnership has ended, so its plan can't be changed.", "error")
+        flash("This CrescoPlan is paused, so its goals can't be changed until it's resumed."
+              if ctx["partnership"]["status"] == PAUSED
+              else "This partnership has ended, so its plan can't be changed.", "error")
         return redirect(url_for("plans.view", partnership_id=partnership_id))
     plan = ctx["plan"]
 

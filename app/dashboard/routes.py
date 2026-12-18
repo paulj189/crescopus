@@ -6,6 +6,7 @@ from app.utils import (
     get_pending_received_requests,
     get_unread_partnerships,
     get_ledger_waiting_on_me,
+    get_pause_waiting_on_me,
 )
 
 dashboard_bp = Blueprint("dashboard", __name__, url_prefix="/dashboard", template_folder="../templates/dashboard")
@@ -23,7 +24,7 @@ def index():
 
     supabase = get_supabase()
     plans = plan_summaries(supabase, profile)
-    titles = {p["id"]: p["title"] for p in plans if p["active"]}
+    titles = {p["id"]: p["title"] for p in plans if p["open"]}
 
     # Your card(s)
     my_apps = []
@@ -45,15 +46,17 @@ def index():
 
     plans_waiting = [p for p in plans if p["state"][0] == "you"]
     ledger_waiting = get_ledger_waiting_on_me(supabase, profile, [p["id"] for p in plans if p["active"]])
+    pause_waiting = [{"id": p["id"], "title": titles.get(p["id"], "A CrescoPlan"), "reason": p.get("pause_reason") or ""}
+                     for p in get_pause_waiting_on_me(supabase, profile)]
     unread = get_unread_partnerships(supabase, profile)
     unread_items = [{"id": pid, "title": titles.get(pid, "A partnership"), "body": m.get("body", "")}
                     for pid, m in unread.items() if pid in titles]
 
-    attention = len(received) + len(plans_waiting) + len(ledger_waiting) + len(unread_items)
+    attention = len(received) + len(plans_waiting) + len(ledger_waiting) + len(unread_items) + len(pause_waiting)
     return render_template(
         "dashboard/index.html",
         profile=profile, plans=plans, my_apps=my_apps,
         received=received, sent=sent,
-        plans_waiting=plans_waiting, ledger_waiting=ledger_waiting, unread_items=unread_items,
+        plans_waiting=plans_waiting, ledger_waiting=ledger_waiting, pause_waiting=pause_waiting, unread_items=unread_items,
         titles=titles, attention=attention,
     )

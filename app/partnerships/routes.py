@@ -11,13 +11,15 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from app import attention
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile, mark_partnership_read, get_unread_partnerships
-from app.constants import ACTIVE_STATUSES
+from app.constants import ACTIVE_STATUSES, OPEN_STATUSES, PAUSED, EXPLORING
 
 partnerships_bp = Blueprint(
     "partnerships", __name__, url_prefix="/partnerships", template_folder="../templates/partnerships"
 )
 
 ACTIVE = ACTIVE_STATUSES
+# Messages stay open while a plan is paused.
+OPEN = OPEN_STATUSES
 
 
 def _require_party(partnership, profile):
@@ -52,7 +54,7 @@ def inbox():
         c["last"] = latest.get(c["id"])
         c["unread"] = c["id"] in unread
     # Unread first, then most recent conversation, then the rest; ended ones last.
-    crescos.sort(key=lambda c: (not c["active"], not c["unread"], c["last"] is None,
+    crescos.sort(key=lambda c: (not c["open"], not c["unread"], c["last"] is None,
                                 _invert(c["last"]["created_at"]) if c["last"] else ""))
     return render_template("partnerships/inbox.html", crescos=crescos, profile=profile)
 
@@ -88,7 +90,7 @@ def detail(partnership_id):
         other_name=people.get(other_id, "your partner"),
         builder_name=people.get(partnership["developer_id"], "Builder"),
         grower_name=people.get(partnership["grower_id"], "Grower"),
-        active=partnership["status"] in ACTIVE,
+        active=partnership["status"] in OPEN,
     )
 
 
@@ -100,7 +102,7 @@ def send_message(partnership_id):
     if not _require_party(partnership, profile):
         flash("That conversation isn't available to you.", "error")
         return redirect(url_for("dashboard.index"))
-    if partnership["status"] not in ACTIVE:
+    if partnership["status"] not in OPEN:
         flash("This partnership has ended, so messaging is closed.", "error")
         return redirect(url_for("partnerships.detail", partnership_id=partnership_id))
 
@@ -123,13 +125,13 @@ def send_message(partnership_id):
 @partnerships_bp.route("/<partnership_id>/end", methods=["GET", "POST"])
 @login_required
 def end(partnership_id):
-    """End the partnership. Works the same whatever its exploring/formalised status."""
+    """End the partnership. Works the same whatever its exploring/formalised/paused status."""
     profile = current_profile()
     partnership = _get(partnership_id)
     if not _require_party(partnership, profile):
         flash("That partnership isn't available to you.", "error")
         return redirect(url_for("dashboard.index"))
-    if partnership["status"] not in ACTIVE:
+    if partnership["status"] not in OPEN:
         flash("This partnership has already ended.", "error")
         return redirect(url_for("plans.view", partnership_id=partnership_id))
 
@@ -150,6 +152,127 @@ def end(partnership_id):
 
     return render_template("partnerships/end.html", partnership=partnership,
                            listing=partnership.get("listings") or {"title": "Your app"})
+
+
+# ---------- pause and resume (phase 7) ----------
+# Either partner asks to pause; the other agrees (or not). While paused, messages stay open
+# and goals, revenue and ledger are frozen (sql/migration_pause.sql also blocks those
+# changes in the database). Either partner can resume on their own.
+
+def _now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _guard(partnership_id):
+    """The partnership and signed-in profile, or (None, redirect) if it isn't theirs."""
+    profile = current_profile()
+    partnership = _get(partnership_id)
+    if not _require_party(partnership, profile):
+        flash("That CrescoPlan isn't available to you.", "error")
+        return None, None, redirect(url_for("dashboard.index"))
+    return partnership, profile, None
+
+
+def _back(partnership_id):
+    return redirect(url_for("partnerships.detail", partnership_id=partnership_id) + "#pause")
+
+
+_CLEAR_REQUEST = {"pause_requested_by": None, "pause_requested_at": None}
+
+
+def can_resume(partnership):
+    """Whether this paused plan may be resumed now, and why not if it can't.
+    Billing (phase 9) adds the check that the builder has a free slot under their plan limit."""
+    return True, ""
+
+
+@partnerships_bp.route("/<partnership_id>/pause", methods=["POST"])
+@login_required
+def request_pause(partnership_id):
+    partnership, profile, out = _guard(partnership_id)
+    if out:
+        return out
+    if partnership["status"] not in ACTIVE:
+        flash("Only an active CrescoPlan can be paused.", "error")
+        return _back(partnership_id)
+    if partnership.get("pause_requested_by"):
+        flash("There's already a request to pause this CrescoPlan.", "error")
+        return _back(partnership_id)
+    reason = request.form.get("pause_reason", "").strip()[:500]
+    get_supabase().table("partnerships").update({
+        "pause_requested_by": profile["id"], "pause_requested_at": _now(), "pause_reason": reason or None,
+    }).eq("id", partnership_id).execute()
+    attention.notify_partner(partnership_id, "pause_requested", "partnerships.detail",
+                             partnership_id=partnership_id, _anchor="pause")
+    flash("Pause requested. It takes effect once your partner agrees.", "success")
+    return _back(partnership_id)
+
+
+@partnerships_bp.route("/<partnership_id>/pause/respond", methods=["POST"])
+@login_required
+def respond_pause(partnership_id):
+    partnership, profile, out = _guard(partnership_id)
+    if out:
+        return out
+    asked_by = partnership.get("pause_requested_by")
+    if partnership["status"] not in ACTIVE or not asked_by:
+        flash("There's no request to pause this CrescoPlan.", "error")
+        return _back(partnership_id)
+    if asked_by == profile["id"]:
+        flash("Your partner needs to agree to the pause.", "error")
+        return _back(partnership_id)
+    if request.form.get("answer") == "agree":
+        get_supabase().table("partnerships").update({
+            "status": PAUSED, "paused_from": partnership["status"], "paused_at": _now(), **_CLEAR_REQUEST,
+        }).eq("id", partnership_id).execute()
+        attention.notify_partner(partnership_id, "pause_agreed", "partnerships.detail",
+                                 partnership_id=partnership_id, _anchor="pause")
+        flash("This CrescoPlan is paused. Messages stay open; goals, revenue and ledger are frozen until one of you resumes it.", "success")
+    else:
+        get_supabase().table("partnerships").update(
+            {**_CLEAR_REQUEST, "pause_reason": None}).eq("id", partnership_id).execute()
+        attention.notify_partner(partnership_id, "pause_declined", "partnerships.detail",
+                                 partnership_id=partnership_id, _anchor="pause")
+        flash("You've chosen to keep going. The CrescoPlan stays active.", "success")
+    return _back(partnership_id)
+
+
+@partnerships_bp.route("/<partnership_id>/pause/cancel", methods=["POST"])
+@login_required
+def cancel_pause(partnership_id):
+    partnership, profile, out = _guard(partnership_id)
+    if out:
+        return out
+    if partnership.get("pause_requested_by") != profile["id"] or partnership["status"] not in ACTIVE:
+        flash("There's no pause request of yours to withdraw.", "error")
+        return _back(partnership_id)
+    get_supabase().table("partnerships").update(
+        {**_CLEAR_REQUEST, "pause_reason": None}).eq("id", partnership_id).execute()
+    flash("Pause request withdrawn.", "success")
+    return _back(partnership_id)
+
+
+@partnerships_bp.route("/<partnership_id>/resume", methods=["POST"])
+@login_required
+def resume(partnership_id):
+    partnership, profile, out = _guard(partnership_id)
+    if out:
+        return out
+    if partnership["status"] != PAUSED:
+        flash("This CrescoPlan isn't paused.", "error")
+        return _back(partnership_id)
+    ok, why = can_resume(partnership)
+    if not ok:
+        flash(why, "error")
+        return _back(partnership_id)
+    back_to = partnership.get("paused_from")
+    get_supabase().table("partnerships").update({
+        "status": back_to if back_to in ACTIVE else EXPLORING,
+        "paused_from": None, "paused_at": None, "pause_reason": None, "resumed_at": _now(),
+    }).eq("id", partnership_id).execute()
+    attention.notify_partner(partnership_id, "plan_resumed", "plans.view", partnership_id=partnership_id)
+    flash("This CrescoPlan is active again.", "success")
+    return redirect(url_for("plans.view", partnership_id=partnership_id))
 
 
 # ---------- retired steps: old addresses lead somewhere sensible ----------

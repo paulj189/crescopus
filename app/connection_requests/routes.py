@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from app import attention
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile
-from app.constants import ACTIVE_STATUSES, EXPLORING
+from app.constants import OPEN_STATUSES, EXPLORING
 
 connection_requests_bp = Blueprint(
     "connection_requests", __name__, url_prefix="/connect", template_folder="../templates/connection_requests"
@@ -15,7 +15,7 @@ def connection_state(supabase, listing_id, grower_id, viewer_id):
     incoming (the other person's request is waiting for the viewer) or connect."""
     live = (supabase.table("partnerships").select("id")
             .eq("listing_id", listing_id).eq("grower_id", grower_id)
-            .in_("status", list(ACTIVE_STATUSES)).execute().data)
+            .in_("status", list(OPEN_STATUSES)).execute().data)  # a paused plan is still open
     if live:
         return {"kind": "open", "partnership_id": live[0]["id"]}
     pending = (supabase.table("connection_requests").select("*")

@@ -1,7 +1,7 @@
 from functools import wraps
 from flask import session, redirect, url_for, g, request
 from app.extensions import get_supabase
-from app.constants import EXPLORING
+from app.constants import ACTIVE_STATUSES, EXPLORING
 
 
 def external_url(endpoint, **values):
@@ -74,6 +74,19 @@ def get_formalise_waiting_on_me(supabase, profile):
         .execute()
         .data
     )
+
+
+def get_pause_waiting_on_me(supabase, profile):
+    """Active CrescoPlans where the partner asked to pause and it's waiting on this profile."""
+    me = profile["id"]
+    rows = (supabase.table("partnerships")
+            .select("*,listings(title)")
+            .or_(f"developer_id.eq.{me},grower_id.eq.{me}")
+            .in_("status", list(ACTIVE_STATUSES))
+            .execute().data)
+    return [p for p in rows
+            if me in (p.get("developer_id"), p.get("grower_id"))
+            and p.get("pause_requested_by") and p["pause_requested_by"] != me]
 
 
 def get_unread_partnerships(supabase, profile):

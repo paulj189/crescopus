@@ -21,7 +21,7 @@
 </div>
 {% set cresco_tab = "revenue" %}{% include "partnerships/_cresco_tabs.html" %}
 
-{% if not active %}
+{% if not active and not paused %}
   <p class="cu-conflict">This partnership has ended. Its revenue terms and history are kept here, read-only.</p>
 {% endif %}
 

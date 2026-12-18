@@ -941,3 +941,11 @@ input[type=range]{accent-color:var(--emerald);}
 .cu-plans-badge{display:inline-flex;align-self:flex-start;align-items:center;padding:3px 10px;border-radius:999px;background:var(--cu-card);border:1px solid var(--cu-card-line);color:var(--cu-offers-ink);font-size:12px;font-weight:600;}
 .cu-plans-note{display:flex;flex-direction:column;gap:4px;margin:8px 0;}
 .cu-plans-note p{margin:0;}
+
+/* Paused CrescoPlans (phase 7) */
+.cu-pill-paused{background:var(--panel-2);color:var(--cu-muted);}
+.cu-pause{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;}
+.cu-pause p{margin:0;flex:1 1 320px;}
+.cu-pause form{margin:0;}
+#pause summary{cursor:pointer;}
+#pause form{display:grid;gap:8px;max-width:520px;margin-top:8px;}

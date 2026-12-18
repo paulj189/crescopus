@@ -1,6 +1,6 @@
 import os
 from flask import Flask, render_template, session
-from app.constants import ACTIVE_STATUSES
+from app.constants import ACTIVE_STATUSES, OPEN_STATUSES, PAUSED
 
 
 def create_app():
@@ -41,6 +41,8 @@ def create_app():
     from app.utils import clean_list_html, clean_pitch_html
     from app import tags
     app.jinja_env.globals["active_statuses"] = ACTIVE_STATUSES
+    app.jinja_env.globals["open_statuses"] = OPEN_STATUSES
+    app.jinja_env.globals["paused_status"] = PAUSED
     app.jinja_env.filters["clean_list"] = lambda html: clean_list_html(html) or ""
     app.jinja_env.filters["clean_pitch"] = clean_pitch_html
     app.jinja_env.filters["tag_labels"] = lambda slugs: [tags.labels().get(s, s) for s in (slugs or [])]
@@ -67,6 +69,7 @@ def create_app():
             get_pending_received_requests,
             get_unread_partnerships,
             get_ledger_waiting_on_me,
+            get_pause_waiting_on_me,
         )
         from app.extensions import get_supabase
 
@@ -83,13 +86,15 @@ def create_app():
             supabase = get_supabase()
             plans = plan_summaries(supabase, profile)
             plan_ids = {p["id"] for p in plans if p["active"]}
+            open_ids = {p["id"] for p in plans if p["open"]}
             received = get_pending_received_requests(supabase, profile)
-            unread = [pid for pid in get_unread_partnerships(supabase, profile) if pid in plan_ids]
+            unread = [pid for pid in get_unread_partnerships(supabase, profile) if pid in open_ids]
+            pauses = len(get_pause_waiting_on_me(supabase, profile))
             ledger = get_ledger_waiting_on_me(supabase, profile, list(plan_ids))
             plans_waiting = sum(1 for p in plans if p["state"][0] == "you")
-            attention_count = len(received) + len(unread) + len(ledger) + plans_waiting
+            attention_count = len(received) + len(unread) + len(ledger) + plans_waiting + pauses
             # Badges on the main menu: requests on Home, plan/ledger items on My CrescoPlans, unread on Messages.
-            nav_counts = {"home": len(received), "crescos": plans_waiting + len(ledger), "messages": len(unread)}
+            nav_counts = {"home": len(received), "crescos": plans_waiting + len(ledger) + pauses, "messages": len(unread)}
 
         # Which main menu item the current page belongs to.
         endpoint = request.endpoint or ""
