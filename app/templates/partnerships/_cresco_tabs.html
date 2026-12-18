@@ -6,3 +6,4 @@
   <a href="{{ url_for('ledger.view', partnership_id=partnership.id) }}" {% if cresco_tab == "ledger" %}aria-current="page"{% endif %}>Ledger</a>
   <a href="{{ url_for('partnerships.detail', partnership_id=partnership.id) }}" {% if cresco_tab == "messages" %}aria-current="page"{% endif %}>Messages</a>
 </nav>
+{% include "partnerships/_pause.html" %}

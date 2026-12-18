@@ -101,6 +101,15 @@ EVENTS = {
                        "{who} raised a dispute about entries in the CrescoLedger for {title}. You can now give your side."),
     "dispute_message": ("{who} added to a dispute",
                         "{who} added to the dispute in the CrescoLedger for {title}."),
+    "pause_requested": ("{who} asked to pause your CrescoPlan",
+                        "{who} asked to pause your CrescoPlan for {title}. While it's paused, messages stay open "
+                        "and goals, revenue and ledger are frozen. It only pauses if you agree."),
+    "pause_agreed": ("{who} agreed to pause your CrescoPlan",
+                     "{who} agreed to pause your CrescoPlan for {title}. Either of you can resume it at any time."),
+    "pause_declined": ("{who} would rather keep going",
+                       "{who} chose not to pause your CrescoPlan for {title}, so it stays active."),
+    "plan_resumed": ("{who} resumed your CrescoPlan",
+                     "{who} resumed your CrescoPlan for {title}. Goals, revenue and ledger can be changed again."),
     "dispute_proposal": ("{who} proposed a way to settle a dispute",
                          "{who} proposed how to settle the dispute in the CrescoLedger for {title}. You can agree or decline."),
 }

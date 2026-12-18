@@ -15,7 +15,7 @@
   <a class="cu-todo-item cx-inbox-item {% if c.unread %}cx-inbox-unread{% endif %}" href="{{ url_for('partnerships.detail', partnership_id=c.id) }}#latest">
     <span class="cu-panel-row">
       <span class="cu-todo-title">{{ c.title }} · {{ c.with }}</span>
-      {% if c.unread %}<span class="cu-pill cu-pill-you">New</span>{% elif not c.active %}<span class="cu-pill">Ended</span>{% endif %}
+      {% if c.unread %}<span class="cu-pill cu-pill-you">New</span>{% elif c.state[0] == "paused" %}<span class="cu-pill">Paused</span>{% elif not c.open %}<span class="cu-pill">Ended</span>{% endif %}
     </span>
     {% if c.last %}
       <span class="cu-todo-note">{{ "You: " if c.last.sender_id == profile.id else "" }}{{ c.last.body | truncate(110) }}</span>

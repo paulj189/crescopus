@@ -109,7 +109,7 @@ def _load(partnership_id):
     profile = current_profile()
     supabase = get_supabase()
     rows = (supabase.table("partnerships")
-            .select("id,status,developer_id,grower_id,end_reason,disconnect_reason,listings(id,title),cresco_plans(ledger_currency)")
+            .select("*,listings(id,title),cresco_plans(ledger_currency)")
             .eq("id", partnership_id).execute().data)
     if not rows or not profile or profile["id"] not in (rows[0]["developer_id"], rows[0]["grower_id"]):
         return None
@@ -141,6 +141,7 @@ def _load(partnership_id):
         "builder_agreed": agreed(p["developer_id"]), "grower_agreed": agreed(p["grower_id"]),
         "i_agreed": agreed(profile["id"]),
         "active": p["status"] in ACTIVE_STATUSES,
+        "paused": p["status"] == "paused",
         "currency": currency, "symbol": CURRENCY_SYMBOLS.get(currency.upper(), ""),
         "updated_by_name": (people.get((agreement or {}).get("updated_by")) or {}).get("full_name"),
     }
@@ -179,7 +180,8 @@ def edit(partnership_id):
         flash("That partnership isn't available to you.", "error")
         return redirect(url_for("partnerships.inbox"))
     if not ctx["active"]:
-        flash("This partnership has ended, so its revenue terms can't be changed.", "error")
+        flash("This CrescoPlan is paused, so its revenue terms can't be changed until it's resumed."
+              if ctx["paused"] else "This partnership has ended, so its revenue terms can't be changed.", "error")
         return redirect(url_for("revenue.view", partnership_id=partnership_id))
     current_version = ctx["agreement"]["version"] if ctx["agreement"] else 0
 

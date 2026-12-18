@@ -21,7 +21,7 @@
 </div>
 {% set cresco_tab = "goals" %}{% include "partnerships/_cresco_tabs.html" %}
 
-{% if not active %}
+{% if partnership.status not in open_statuses %}
   <p class="cu-conflict">This partnership has ended{% if partnership.end_reason or partnership.disconnect_reason %}: “{{ partnership.end_reason or partnership.disconnect_reason }}”{% endif %}. The plan and its history are kept here, read-only.</p>
 {% endif %}
 

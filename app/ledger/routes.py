@@ -77,7 +77,7 @@ def _load(partnership_id):
     profile = current_profile()
     supabase = get_supabase()
     rows = (supabase.table("partnerships")
-            .select("id,status,developer_id,grower_id,listings(title),cresco_plans(id,ledger_currency)")
+            .select("*,listings(title),cresco_plans(id,ledger_currency)")
             .eq("id", partnership_id).execute().data)
     if not rows or not profile or profile["id"] not in (rows[0]["developer_id"], rows[0]["grower_id"]):
         return None
@@ -218,6 +218,7 @@ def _load(partnership_id):
         "by_party": by_party,
         "period": (dates[0], dates[-1]) if dates else None,
         "active": p["status"] in ACTIVE_STATUSES,
+        "paused": p["status"] == "paused",
     }
 
 
@@ -354,7 +355,8 @@ def new(partnership_id):
     if not ctx:
         abort(404)
     if not ctx["active"]:
-        flash("This partnership has ended, so new entries can't be added.", "error")
+        flash("This CrescoPlan is paused, so new entries can't be added until it's resumed."
+              if ctx["paused"] else "This partnership has ended, so new entries can't be added.", "error")
         return redirect(url_for("ledger.view", partnership_id=partnership_id))
     kind = request.args.get("kind", "cost")
     values = {"kind": kind if kind in dict(KINDS) else "cost", "party": ctx["me_role"],

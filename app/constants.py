@@ -111,3 +111,10 @@ CURRENCY_SYMBOLS = {code: symbol for code, symbol, _ in CURRENCIES}
 # still read correctly if the code is deployed before sql/migration_exploring_state.sql runs.
 EXPLORING = "exploring"
 ACTIVE_STATUSES = (EXPLORING, "formalised", "trial")
+
+# A CrescoPlan both partners agreed to pause (phase 7). Messages stay open; goals, revenue
+# and ledger are frozen. Paused plans aren't active: they don't count towards the builder's
+# plan limit or the "N active CrescoPlans" badge. Either partner can resume.
+PAUSED = "paused"
+# Plans that still exist between the two partners (not ended): active or paused.
+OPEN_STATUSES = ACTIVE_STATUSES + (PAUSED,)

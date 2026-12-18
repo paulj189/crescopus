@@ -44,6 +44,13 @@
         <span class="cu-todo-note">{{ p.with }} has agreed. Review it and agree, or suggest changes.</span>
       </a>
     {% endfor %}
+    {% for p in pause_waiting %}
+      <a class="cu-todo-item" href="{{ url_for('partnerships.detail', partnership_id=p.id) }}#pause">
+        <span class="cu-todo-kind cu-needs-ink">Pause request</span>
+        <span class="cu-todo-title">{{ p.title }}</span>
+        <span class="cu-todo-note">{% if p.reason %}“{{ p.reason | truncate(110) }}”{% else %}Your partner asked to pause this CrescoPlan. Agree, or keep going.{% endif %}</span>
+      </a>
+    {% endfor %}
     {% for pid, n in ledger_waiting.items() %}
       {% set only_dispute = n.dispute == 1 and not (n.confirm or n.queried or n.answer) %}
       <a class="cu-todo-item" href="{{ url_for('ledger.dispute_view', partnership_id=pid, dispute_id=n.dispute_ids[0]) if only_dispute else url_for('ledger.view', partnership_id=pid, show='open' if (n.confirm or n.queried) else None) }}">
