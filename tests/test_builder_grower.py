@@ -39,7 +39,7 @@ def test_builder_home_with_apps_says_list_another(client, people):
     assert html.index("List another app") < html.index("Needs your attention")
 
 
-@pytest.mark.parametrize("who,heading", [(BUILDER, "Your app cards"), (GROWER, "Your card")])
+@pytest.mark.parametrize("who,heading", [(BUILDER, "Your cards"), (GROWER, "Your card")])
 def test_home_cards_before_plans(client, people, who, heading):
     sign_in(client, who)
     html = client.get("/dashboard/").get_data(as_text=True)
@@ -145,9 +145,7 @@ def test_accept_still_starts_exploring_plan(client, people):
     assert people.rows("partnerships")[0]["status"] == "exploring"
 
 
-def test_home_card_heading_singular_and_plural(client, people):
+def test_builder_home_always_says_your_cards(client, people):
     sign_in(client, BUILDER)
     _listing(people, APP1, "Appy")
-    assert "Your app card</h2>" in client.get("/dashboard/").get_data(as_text=True)
-    _listing(people, APP2, "Second App")
-    assert "Your app cards</h2>" in client.get("/dashboard/").get_data(as_text=True)
+    assert "Your cards</h2>" in client.get("/dashboard/").get_data(as_text=True)
