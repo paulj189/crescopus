@@ -2,11 +2,18 @@
 {% block title %}Log in — Crescopus{% endblock %}
 {% block content %}
 <h1>Log in</h1>
+{% if unconfirmed_email %}
+<form method="POST" action="{{ url_for('auth.resend_confirmation') }}" class="cx-auth-form cx-resend">
+  <input type="hidden" name="email" value="{{ unconfirmed_email }}">
+  <p class="cu-small">Didn't get the email, or the link has expired?</p>
+  <button type="submit">Resend confirmation email</button>
+</form>
+{% endif %}
 {% with or_text = "or log in with your email" %}{% include "auth/_social.html" %}{% endwith %}
 <form method="POST" class="cx-auth-form">
   <div>
     <label for="email">Email</label>
-    <input type="email" id="email" name="email" required>
+    <input type="email" id="email" name="email" value="{{ unconfirmed_email or '' }}" autocomplete="email" required>
   </div>
   <div>
     <label for="password">Password</label>

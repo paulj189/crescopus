@@ -47,7 +47,8 @@ def signup():
             flash("Couldn't create that account — check your details and try again.", "error")
             return render_template("auth/signup.html", countries=COUNTRIES)
 
-        flash("Check your email to confirm your account.", "success")
+        flash(f"Nearly done: we've sent a confirmation link to {email}. Click it to confirm your email, "
+              "then log in. Can't find it? Check your spam folder, or ask for a new one when you log in.", "success")
         return redirect(url_for("auth.login"))
 
     return render_template("auth/signup.html", countries=COUNTRIES)
@@ -62,7 +63,11 @@ def login():
         supabase = get_supabase()
         try:
             result = supabase.auth.sign_in_with_password({"email": email, "password": password})
-        except Exception:
+        except Exception as exc:  # noqa: BLE001
+            if _email_not_confirmed(exc):
+                flash("Please confirm your email first. Check your inbox (and spam folder) for the link "
+                      "we sent when you signed up.", "error")
+                return render_template("auth/login.html", unconfirmed_email=email.strip()[:254])
             flash("Incorrect email or password.", "error")
             return render_template("auth/login.html")
 
@@ -73,6 +78,27 @@ def login():
         return redirect(url_for("dashboard.index"))
 
     return render_template("auth/login.html")
+
+
+def _email_not_confirmed(exc):
+    """True if Supabase refused the login only because the email isn't confirmed yet.
+    Supabase checks the password first, so this never reveals whether an account exists."""
+    return (getattr(exc, "code", None) == "email_not_confirmed"
+            or "email not confirmed" in str(getattr(exc, "message", None) or exc).lower())
+
+
+@auth_bp.route("/resend-confirmation", methods=["POST"])
+def resend_confirmation():
+    """Send the sign-up confirmation email again. The same reply whatever happens."""
+    email = (request.form.get("email") or "").strip()[:254]
+    if email:
+        try:
+            _fresh_client().auth.resend({"type": "signup", "email": email})
+        except Exception:  # noqa: BLE001  rate limit, unknown or already-confirmed address
+            current_app.logger.info("Confirmation email not resent")
+    flash("If that account is waiting to be confirmed, we've sent a new confirmation link. "
+          "Click it, then log in.", "success")
+    return redirect(url_for("auth.login"))
 
 
 # ---------------------------------------------------------------------------
