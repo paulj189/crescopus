@@ -4,13 +4,13 @@
   <h2 class="cu-section-label">Close account</h2>
   <details>
     <summary>Close my Crescopus account</summary>
-    <p>Closing your account can't be undone. When you close it:</p>
+    <p><strong>Closing your account is permanent and can't be undone.</strong> When you close it:</p>
     <ul>
       <li>Your sign-in (email, password and any linked Google, LinkedIn or GitHub account), badges and profile details are deleted.</li>
       <li>Your cards are withdrawn and pending connection requests are declined.</li>
       <li>Any CrescoPlans you're part of are ended but kept, read-only, for the other person. Their plan history, ledger entries and messages stay, shown as from "Former member".</li>
     </ul>
-    <p>You can sign up again later with the same email, starting afresh.</p>
+    <p>You can sign up again later with the same email, but that creates a completely new account. It won't be linked to this one, and you won't get back access to your old CrescoPlans, ledger entries or messages.</p>
     <form method="POST" action="{{ url_for('settings.close_account') }}">
       <input type="hidden" name="token" value="{{ close_token }}">
       <label for="confirm_close">Type CLOSE to confirm</label>
@@ -72,13 +72,13 @@
   <h2 class="cu-section-label">Close account</h2>
   <details>
     <summary>Close my Crescopus account</summary>
-    <p>Closing your account can't be undone. When you close it:</p>
+    <p><strong>Closing your account is permanent and can't be undone.</strong> When you close it:</p>
     <ul>
       <li>Your sign-in (email, password and any linked Google, LinkedIn or GitHub account), badges and profile details are deleted.</li>
       <li>Your cards are withdrawn and pending connection requests are declined.</li>
       <li>Any CrescoPlans you're part of are ended but kept, read-only, for the other person. Their plan history, ledger entries and messages stay, shown as from "Former member".</li>
     </ul>
-    <p>You can sign up again later with the same email, starting afresh.</p>
+    <p>You can sign up again later with the same email, but that creates a completely new account. It won't be linked to this one, and you won't get back access to your old CrescoPlans, ledger entries or messages.</p>
     <form method="POST" action="{{ url_for('settings.close_account') }}">
       <input type="hidden" name="token" value="{{ close_token }}">
       <label for="confirm_close">Type CLOSE to confirm</label>
