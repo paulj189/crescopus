@@ -72,3 +72,16 @@ def test_finish_page_links_to_the_legal_pages(client, db):
         pytest.skip("finish page needs a social sign-in in progress")
     page = res.get_data(as_text=True)
     assert 'href="/terms"' in page and 'href="/privacy"' in page
+
+
+def test_closing_an_account_keeps_the_partners_records(client):
+    """Privacy promises the partner keeps shared CrescoPlans; sql/migration_close_account.sql does it."""
+    import pathlib
+    sql = (pathlib.Path(__file__).resolve().parent.parent / "sql" / "migration_close_account.sql").read_text()
+    assert "drop constraint if exists profiles_id_fkey" in sql          # deleting a login no longer cascades
+    assert "full_name = 'Former member'" in sql and "delete from auth.users" in sql
+    assert "delete from partnerships" not in sql and "delete from messages" not in sql
+    assert "from public, anon, authenticated" in sql                    # service role only
+    page = client.get("/privacy").get_data(as_text=True)
+    assert '"Former member"' in page and "kept, read-only, for the other person" in page
+    assert "loses access" not in page
