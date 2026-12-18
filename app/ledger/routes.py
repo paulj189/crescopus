@@ -37,7 +37,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile
-from app.constants import CURRENCIES, CURRENCY_SYMBOLS
+from app.constants import ACTIVE_STATUSES, CURRENCIES, CURRENCY_SYMBOLS
 
 ledger_bp = Blueprint("ledger", __name__, url_prefix="/ledger")
 
@@ -216,7 +216,7 @@ def _load(partnership_id):
                    "in_dispute": sum(1 for e in entries if e["dispute_id"])},
         "by_party": by_party,
         "period": (dates[0], dates[-1]) if dates else None,
-        "active": p["status"] in ("trial", "formalised"),
+        "active": p["status"] in ACTIVE_STATUSES,
     }
 
 

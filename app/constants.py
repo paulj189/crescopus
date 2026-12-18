@@ -103,3 +103,11 @@ CURRENCIES = [
     ("MXN", "MX$", "Mexican peso"),
 ]
 CURRENCY_SYMBOLS = {code: symbol for code, symbol, _ in CURRENCIES}
+
+
+# ---------- CrescoPlan states ----------
+# A new CrescoPlan starts "exploring" (it was called "trial" until Dec 2026; renamed so it
+# doesn't clash with the billing trial). "trial" stays in ACTIVE_STATUSES only so plans
+# still read correctly if the code is deployed before sql/migration_exploring_state.sql runs.
+EXPLORING = "exploring"
+ACTIVE_STATUSES = (EXPLORING, "formalised", "trial")

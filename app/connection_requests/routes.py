@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile
+from app.constants import ACTIVE_STATUSES, EXPLORING
 
 connection_requests_bp = Blueprint(
     "connection_requests", __name__, url_prefix="/connect", template_folder="../templates/connection_requests"
@@ -13,7 +14,7 @@ def connection_state(supabase, listing_id, grower_id, viewer_id):
     incoming (the other person's request is waiting for the viewer) or connect."""
     live = (supabase.table("partnerships").select("id")
             .eq("listing_id", listing_id).eq("grower_id", grower_id)
-            .in_("status", ["trial", "formalised"]).execute().data)
+            .in_("status", list(ACTIVE_STATUSES)).execute().data)
     if live:
         return {"kind": "open", "partnership_id": live[0]["id"]}
     pending = (supabase.table("connection_requests").select("*")
@@ -167,7 +168,7 @@ def accept(request_id):
         "connection_request_id": request_id,
         "grower_id": req["grower_id"],
         "developer_id": listing["developer_id"],
-        "status": "trial",
+        "status": EXPLORING,
     }).execute()
 
     partnership_id = result.data[0]["id"]

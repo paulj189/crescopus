@@ -1,6 +1,7 @@
 from functools import wraps
 from flask import session, redirect, url_for, g
 from app.extensions import get_supabase
+from app.constants import EXPLORING
 
 
 def login_required(view):
@@ -53,12 +54,12 @@ def get_pending_received_requests(supabase, profile):
 
 
 def get_formalise_waiting_on_me(supabase, profile):
-    """Trial CrescoPacts where the other side proposed formalising and it's waiting on this profile."""
+    """Exploring CrescoPlans where the other side proposed formalising and it's waiting on this profile."""
     return (
         supabase.table("partnerships")
         .select("*")
         .or_(f"developer_id.eq.{profile['id']},grower_id.eq.{profile['id']}")
-        .eq("status", "trial")
+        .in_("status", [EXPLORING, "trial"])
         .eq("formalise_status", "proposed")
         .neq("formalise_proposed_by", profile["id"])
         .execute()
@@ -67,7 +68,7 @@ def get_formalise_waiting_on_me(supabase, profile):
 
 
 def get_unread_partnerships(supabase, profile):
-    """CrescoPacts with a message from the other party since this profile last read them.
+    """CrescoPlans with a message from the other party since this profile last read them.
 
     Returns a dict of {partnership_id: latest_message} for partnerships with
     something new to see, so callers can both count and surface them.

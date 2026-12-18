@@ -14,7 +14,7 @@ from app.utils import (
     current_profile, get_verifications, get_id_verified_ids, login_required,
     clean_list_html, clean_pitch_html, tags_from_form,
 )
-from app.constants import VERIFICATION_LABELS
+from app.constants import ACTIVE_STATUSES, VERIFICATION_LABELS
 from app import tags
 
 browse_bp = Blueprint("browse", __name__, url_prefix="/browse")
@@ -440,7 +440,7 @@ def _card_situation(supabase, profile, listing=None):
         parts = (supabase.table("partnerships").select("id,status,grower_id,developer_id,listing_id")
                  .eq("grower_id", profile["id"]).execute().data)
         reqs = supabase.table("connection_requests").select("id,status").eq("grower_id", profile["id"]).execute().data
-    active = [p for p in parts if p["status"] in ("trial", "formalised")]
+    active = [p for p in parts if p["status"] in ACTIVE_STATUSES]
     others = {p["developer_id"] if p["grower_id"] == profile["id"] else p["grower_id"] for p in active}
     names = {r["id"]: r["full_name"] for r in (supabase.table("profiles").select("id,full_name")
              .in_("id", list(others)).execute().data if others else [])}

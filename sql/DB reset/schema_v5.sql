@@ -64,7 +64,7 @@ create table partnerships (
   developer_id uuid not null references profiles(id) on delete cascade,
   grower_id uuid not null references profiles(id) on delete cascade,
 
-  status text not null default 'trial', -- trial | formalised | disconnected | ended
+  status text not null default 'exploring', -- exploring | formalised | disconnected | ended
 
   -- Deal type. Defaults to revenue_share; can be changed later by mutual
   -- agreement while the CrescoPact is still a Trial or Formalised (not once

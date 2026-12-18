@@ -1,5 +1,6 @@
 import os
 from flask import Flask, render_template, session
+from app.constants import ACTIVE_STATUSES
 
 
 def create_app():
@@ -37,6 +38,7 @@ def create_app():
     # Template filters: clean user rich text before showing it, and turn tag slugs into labels.
     from app.utils import clean_list_html, clean_pitch_html
     from app import tags
+    app.jinja_env.globals["active_statuses"] = ACTIVE_STATUSES
     app.jinja_env.filters["clean_list"] = lambda html: clean_list_html(html) or ""
     app.jinja_env.filters["clean_pitch"] = clean_pitch_html
     app.jinja_env.filters["tag_labels"] = lambda slugs: [tags.labels().get(s, s) for s in (slugs or [])]
@@ -84,7 +86,7 @@ def create_app():
             ledger = get_ledger_waiting_on_me(supabase, profile, list(plan_ids))
             plans_waiting = sum(1 for p in plans if p["state"][0] == "you")
             attention_count = len(received) + len(unread) + len(ledger) + plans_waiting
-            # Badges on the main menu: requests on Home, plan/ledger items on My Crescos, unread on Messages.
+            # Badges on the main menu: requests on Home, plan/ledger items on My CrescoPlans, unread on Messages.
             nav_counts = {"home": len(received), "crescos": plans_waiting + len(ledger), "messages": len(unread)}
 
         # Which main menu item the current page belongs to.

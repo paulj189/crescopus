@@ -14,7 +14,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile
-from app.constants import CURRENCY_SYMBOLS
+from app.constants import ACTIVE_STATUSES, CURRENCY_SYMBOLS
 
 revenue_bp = Blueprint("revenue", __name__, url_prefix="/revenue")
 
@@ -139,7 +139,7 @@ def _load(partnership_id):
         "other": grower if me_role == "builder" else builder,
         "builder_agreed": agreed(p["developer_id"]), "grower_agreed": agreed(p["grower_id"]),
         "i_agreed": agreed(profile["id"]),
-        "active": p["status"] in ("trial", "formalised"),
+        "active": p["status"] in ACTIVE_STATUSES,
         "currency": currency, "symbol": CURRENCY_SYMBOLS.get(currency.upper(), ""),
         "updated_by_name": (people.get((agreement or {}).get("updated_by")) or {}).get("full_name"),
     }

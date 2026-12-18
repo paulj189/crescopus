@@ -353,7 +353,7 @@ begin
   if v_role is null then
     raise exception 'Not a party to this partnership';
   end if;
-  if not exists (select 1 from partnerships where id = p_partnership_id and status in ('trial', 'formalised')) then
+  if not exists (select 1 from partnerships where id = p_partnership_id and status in ('exploring', 'formalised', 'trial')) then
     raise exception 'This partnership has ended';
   end if;
   if p_hourly_rate is null or p_hourly_rate <= 0 or p_hourly_rate > 100000 then

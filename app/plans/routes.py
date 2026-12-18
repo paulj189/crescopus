@@ -17,7 +17,7 @@ plans_bp = Blueprint("plans", __name__, url_prefix="/plans")
 
 ROLES = [("builder", "Builder"), ("grower", "Grower"), ("both", "Both")]
 STATUSES = [("not_started", "Not started"), ("in_progress", "In progress"), ("done", "Done")]
-from app.constants import CURRENCY_SYMBOLS
+from app.constants import ACTIVE_STATUSES, CURRENCY_SYMBOLS
 
 
 # ---------- template helpers ----------
@@ -160,7 +160,7 @@ def plan_summaries(supabase, profile):
         other_id = p["developer_id"] if p["grower_id"] == profile["id"] else p["grower_id"]
         me_ok = signed.get(profile["id"]) == plan["version"]
         other_ok = signed.get(other_id) == plan["version"]
-        if p["status"] not in ("trial", "formalised"):
+        if p["status"] not in ACTIVE_STATUSES:
             state = ("ended", "Ended")
         elif me_ok and other_ok:
             state = ("agreed", "Agreed by both")
@@ -233,7 +233,7 @@ def edit(partnership_id):
     if not ctx:
         flash("That plan isn't available to you.", "error")
         return redirect(url_for("plans.index"))
-    if ctx["partnership"]["status"] not in ("trial", "formalised"):
+    if ctx["partnership"]["status"] not in ACTIVE_STATUSES:
         flash("This partnership has ended, so its plan can't be changed.", "error")
         return redirect(url_for("plans.view", partnership_id=partnership_id))
     plan = ctx["plan"]

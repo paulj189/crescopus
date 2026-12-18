@@ -71,7 +71,7 @@ begin
     raise exception 'Not a party to this partnership';
   end if;
   select status into v_status from partnerships where id = p_partnership_id;
-  if v_status not in ('trial', 'formalised') then
+  if v_status not in ('exploring', 'formalised', 'trial') then
     raise exception 'This partnership has ended, so its revenue terms can''t be changed';
   end if;
 

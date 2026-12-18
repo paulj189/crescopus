@@ -115,7 +115,7 @@
   <nav class="cx-tabs cx-tabs-{{ 'builder' if is_builder else 'grower' }}" aria-label="Main">
     <a href="{{ url_for('dashboard.index') }}" class="cx-tab"{% if nav_section == "home" %} aria-current="page"{% endif %}><span class="cx-tab-glyph"><svg class="cx-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>{% if nav_counts.home %}<span class="nav-badge">{{ nav_counts.home }}</span>{% endif %}</span><span class="cx-tab-label">Home</span></a>
     <a href="{{ url_for('browse.index', tab='growers') if is_builder else url_for('browse.index') }}" class="cx-tab"{% if nav_section == "find" %} aria-current="page"{% endif %}><span class="cx-tab-glyph"><svg class="cx-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="cx-tab-label">{{ 'Find Growers' if is_builder else 'Find Apps' }}</span></a>
-    <a href="{{ url_for('plans.index') }}" class="cx-tab"{% if nav_section == "crescos" %} aria-current="page"{% endif %}><span class="cx-tab-glyph"><svg class="cx-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>{% if nav_counts.crescos %}<span class="nav-badge">{{ nav_counts.crescos }}</span>{% endif %}</span><span class="cx-tab-label">My Crescos</span></a>
+    <a href="{{ url_for('plans.index') }}" class="cx-tab"{% if nav_section == "crescos" %} aria-current="page"{% endif %}><span class="cx-tab-glyph"><svg class="cx-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>{% if nav_counts.crescos %}<span class="nav-badge">{{ nav_counts.crescos }}</span>{% endif %}</span><span class="cx-tab-label">My CrescoPlans</span></a>
     <a href="{{ url_for('partnerships.inbox') }}" class="cx-tab"{% if nav_section == "messages" %} aria-current="page"{% endif %}><span class="cx-tab-glyph"><svg class="cx-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>{% if nav_counts.messages %}<span class="nav-badge">{{ nav_counts.messages }}</span>{% endif %}</span><span class="cx-tab-label">Messages</span></a>
     <a href="{{ url_for('settings.index') }}" class="cx-tab"{% if nav_section == "account" %} aria-current="page"{% endif %}><span class="cx-tab-glyph"><svg class="cx-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="cx-tab-label">Account</span></a>
   </nav>
@@ -197,7 +197,7 @@
     </div>
     <div class="footer-legal">
       <button type="button" class="info-icon" onclick="crescoModal.open('modal-info')" aria-label="About Crescopus">i</button>
-      <span class="footer-copy">&copy; Paul Johnson 2026</span>
+      <span class="footer-copy">&copy; 2026 Crescodigo Limited. All rights reserved.</span>
       <span class="footer-sep">&middot;</span>
       <a href="#" class="footer-link" onclick="crescoModal.open('modal-terms');return false;">Terms &amp; Conditions</a>
       <span class="footer-sep">&middot;</span>
@@ -216,7 +216,7 @@
     <p>Crescopus is a low-risk way for app developers ("Builders") and growth people ("Growers") to find each other and work together &mdash; matched by fit and track record, not the highest bid.</p>
     <p>Listing an app or a growth profile is free. When you connect, you get a shared <em>CrescoPlan</em> to agree who needs and offers what, the actions you'll take and how you'll measure success, and a shared <em>CrescoLedger</em> to record costs and revenue that you both confirm.</p>
     <p>Crescopus never holds or moves your money, isn't a party to any arrangement between you, and doesn't broker, manage, or guarantee the relationship.</p>
-    <p>Built by Paul Johnson, an independent developer.</p>
+    <p>Crescopus is a Crescodigo app, built by Crescodigo Limited.</p>
   </div>
 </div>
 
@@ -239,10 +239,10 @@
     <button type="button" class="modal-close" onclick="crescoModal.close('modal-terms')" aria-label="Close">&times;</button>
     <h3 id="modal-terms-title">Terms &amp; Conditions</h3>
     <p>Crescopus helps app Builders and Growers find each other and work together. It does not hold, transmit or guarantee any payment &mdash; any arrangement formed through the platform is a direct arrangement between the two people involved, who are responsible for honouring it.</p>
-    <p>A Cresco (with its CrescoPlan and CrescoLedger) is a way for a Builder and a Grower to explore and organise working together. It is not brokered, managed, vetted, or guaranteed by Crescopus, and Crescopus doesn't draft, review, or provide a legal contract for it. Crescopus is not a party to any arrangement between you and accepts no responsibility or liability for the relationship, conduct, promises, or outcomes between the Builder and Grower &mdash; including non-payment, disputes, or how a Cresco ends. Users engage with each other entirely at their own risk and are solely responsible for their own arrangement. This doesn't necessarily mean the arrangement between you carries no legal weight of its own &mdash; depending on what you actually agree and do, general law (including partnership law) may still apply between the two of you regardless of how it's described on the platform. If you want certainty about your legal position, we'd recommend independent legal advice.</p>
+    <p>A CrescoPlan (including its CrescoLedger) is a way for a Builder and a Grower to explore and organise working together. It is not brokered, managed, vetted, or guaranteed by Crescopus, and Crescopus doesn't draft, review, or provide a legal contract for it. Crescopus is not a party to any arrangement between you and accepts no responsibility or liability for the relationship, conduct, promises, or outcomes between the Builder and Grower &mdash; including non-payment, disputes, or how a CrescoPlan ends. Users engage with each other entirely at their own risk and are solely responsible for their own arrangement. This doesn't necessarily mean the arrangement between you carries no legal weight of its own &mdash; depending on what you actually agree and do, general law (including partnership law) may still apply between the two of you regardless of how it's described on the platform. If you want certainty about your legal position, we'd recommend independent legal advice.</p>
     <p><strong>CrescoLedger.</strong> The ledger is a shared record to help you keep track of costs, time and revenue and to support your negotiations. Confirming an entry only means you agree it's an accurate record; it does not create any obligation to pay, repay, share or recover anything. Any obligations between you are agreed and dealt with directly between the Builder and the Grower, outside the scope of Crescopus. Crescopus does not check or guarantee any figures.</p>
-    <p><strong>CrescoGuide and other AI features.</strong> AI-generated summaries and suggestions are provided for general information only, to help you discuss things between yourselves. They may be incomplete or wrong, and they are not legal, financial, accounting, tax or other professional advice. You should check anything important yourselves and take independent professional advice where needed. To the fullest extent permitted by law, Crescopus and Paul Johnson accept no liability for any error in AI-generated content or for any loss or consequence arising from relying on it.</p>
-    <p>Crescopus is provided "as is", without warranty of any kind. To the fullest extent permitted by law, Crescopus and Paul Johnson accept no liability for any loss, dispute, or lost revenue arising from a partnership, agreement, or use of the platform.</p>
+    <p><strong>CrescoGuide and other AI features.</strong> AI-generated summaries and suggestions are provided for general information only, to help you discuss things between yourselves. They may be incomplete or wrong, and they are not legal, financial, accounting, tax or other professional advice. You should check anything important yourselves and take independent professional advice where needed. To the fullest extent permitted by law, Crescopus and Crescodigo Limited accept no liability for any error in AI-generated content or for any loss or consequence arising from relying on it.</p>
+    <p>Crescopus is provided "as is", without warranty of any kind. To the fullest extent permitted by law, Crescopus and Crescodigo Limited accept no liability for any loss, dispute, or lost revenue arising from a partnership, agreement, or use of the platform.</p>
     <p>These terms are governed by the laws of England and Wales, and the courts of England and Wales have exclusive jurisdiction over any dispute arising from them.</p>
   </div>
 </div>
@@ -254,7 +254,7 @@
     <p>Crescopus collects only what's needed to run the platform: your account details, listing and pitch content, and the revenue figures you or connected services (such as RevenueCat) report for calculating partnership splits.</p>
     <p>Your data is never sold. It's used solely to operate the matching, pitch and reporting features, and is stored securely with our infrastructure providers (Supabase, Render, Cloudflare).</p>
     <p>If you ask the CrescoGuide for a dispute summary, the disputed ledger entries, your plan and what you've both written in the dispute are sent to Claude, an AI service run by Anthropic, to create it. This only happens when one of you asks, after ticking to agree.</p>
-    <p>You can request a copy of your data, or ask for it to be deleted, at any time by contacting Paul Johnson.</p>
+    <p>You can request a copy of your data, or ask for it to be deleted, at any time by contacting Crescodigo Limited.</p>
   </div>
 </div>
 
