@@ -59,6 +59,24 @@ def _short(text, limit=140):
 
 # ---------- browse grid ----------
 
+def active_plan_counts(listing_ids):
+    """How many active CrescoPlans each app has. Partnerships are private to the two partners
+    (RLS), so this reads only listing_id and status with the server's own key and returns
+    counts, never who the partners are. Paused and ended plans aren't counted."""
+    if not listing_ids:
+        return {}
+    from app.extensions import get_supabase_admin
+    try:
+        rows = (get_supabase_admin().table("partnerships").select("listing_id,status")
+                .in_("listing_id", list(listing_ids)).in_("status", list(ACTIVE_STATUSES)).execute().data)
+    except Exception:  # noqa: BLE001 - a missing count must never break browsing
+        return {}
+    counts = {}
+    for r in rows:
+        counts[r["listing_id"]] = counts.get(r["listing_id"], 0) + 1
+    return counts
+
+
 def browse_tabs(profile):
     """The browse tabs this person may see, in order. Growers look for builders and builders
     look for growers; same-role browsing needs SAME_ROLE_BROWSE. Visitors, and people who are
@@ -108,6 +126,7 @@ def index():
                 query = query.or_(f"title.ilike.*{q}*,tagline.ilike.*{q}*,category.ilike.*{q}*")
             rows = query.order("created_at", desc=True).limit(PAGE_SIZE).execute().data
             badges = get_verifications(supabase, [r["developer_id"] for r in rows])
+            plan_counts = active_plan_counts([r["id"] for r in rows])
             for r in rows:
                 builder = r.get("profiles") or {}
                 cards.append({
@@ -121,6 +140,7 @@ def index():
                     "needs": _labels(r.get("needs_tags")),
                     "offers": _labels(r.get("offers_tags")),
                     "url": url_for("browse.app_detail", listing_id=r["id"]),
+                    "active_plans": plan_counts.get(r["id"], 0),
                 })
         else:
             query = (supabase.table("profiles").select("*").eq("is_grower", True)
@@ -191,6 +211,7 @@ def app_card(supabase, listing_id):
         badges=[VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges],
         id_verified="id" in badges,
         other_apps=other_apps(supabase, listing),
+        active_plans=active_plan_counts([listing_id]).get(listing_id, 0),
     )
 
 

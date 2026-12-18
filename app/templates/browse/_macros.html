@@ -21,6 +21,10 @@
 {% endif %}
 {%- endmacro %}
 
+{% macro plans_badge(n) -%}
+<span class="cu-plans-badge">{{ n }} active CrescoPlan{{ "" if n == 1 else "s" }}</span>
+{%- endmacro %}
+
 {% macro card(c) -%}
 <a class="cu-card" href="{{ c.url }}" data-popup>
   <div class="cu-card-head">
@@ -31,6 +35,7 @@
     </div>
   </div>
   {% if c.pitch %}<p class="cu-card-pitch">{{ c.pitch }}</p>{% endif %}
+  {% if c.active_plans %}{{ plans_badge(c.active_plans) }}{% endif %}
   <div class="cu-card-tags">
     {{ tag_row("Needs", c.needs, "needs") }}
     {{ tag_row("Offers", c.offers, "offers") }}

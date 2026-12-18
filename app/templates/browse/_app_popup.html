@@ -1,4 +1,4 @@
-{% from "browse/_macros.html" import avatar, verified_icon, needs_offers, close_button %}
+{% from "browse/_macros.html" import avatar, verified_icon, needs_offers, close_button, plans_badge %}
 <article class="cu-profile" aria-labelledby="cu-profile-name">
   <header class="cu-profile-top">
     <span class="cu-role cu-role-builder">Builder</span>
@@ -43,6 +43,12 @@
             {% endif %}
           </div>
         </div>
+        {% if active_plans %}
+        <div class="cu-plans-note">
+          {{ plans_badge(active_plans) }}
+          <p class="cu-muted cu-small">Builders can work with several growers. You're welcome to apply.</p>
+        </div>
+        {% endif %}
         {% if listing.pitch_html %}<div class="cu-rich">{{ listing.pitch_html | clean_pitch | safe }}</div>
         {% elif listing.description %}<p>{{ listing.description }}</p>{% endif %}
         {% for label, link in (listing.store_urls or {}).items() if link and link.startswith("http") %}
