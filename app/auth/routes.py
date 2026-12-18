@@ -1,10 +1,12 @@
 import os
 import uuid
 
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash, g
+from flask import Blueprint, current_app, render_template, request, redirect, url_for, session, flash, g
 from supabase import create_client
 from app.extensions import get_supabase, get_supabase_admin
+from app import emailer
 from app.constants import COUNTRIES
+from app.utils import external_url
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth", template_folder="../templates/auth")
 
@@ -73,6 +75,99 @@ def login():
     return render_template("auth/login.html")
 
 
+# ---------------------------------------------------------------------------
+# Forgot password and reset. Supabase Auth sends the reset email; its "Reset
+# Password" template must link to
+#   {{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery
+# so the link opens /auth/reset here (see md/EMAIL_SETUP.md).
+# ---------------------------------------------------------------------------
+
+MIN_PASSWORD = 8
+
+WEAK_PASSWORD = {
+    "pwned": "That password has appeared in a data breach, so it isn't safe to use. Please choose a different one.",
+    "length": "That password is too short. Please use at least 8 characters.",
+    "characters": "Please use a password with upper and lower case letters and at least one number.",
+}
+
+
+def _password_problem(exc):
+    """A friendly message if Supabase rejected the password as weak, else None."""
+    if getattr(exc, "code", None) != "weak_password" and exc.__class__.__name__ != "AuthWeakPasswordError":
+        return None
+    for reason in getattr(exc, "reasons", None) or []:
+        if reason in WEAK_PASSWORD:
+            return WEAK_PASSWORD[reason]
+    return "That password isn't strong enough. Please choose a different one."
+
+
+@auth_bp.route("/forgot", methods=["GET", "POST"])
+def forgot():
+    """Ask for a password reset email. The same reply whether or not the account exists."""
+    if request.method == "POST":
+        email = (request.form.get("email") or "").strip()[:254]
+        if email:
+            try:
+                _fresh_client().auth.reset_password_for_email(email, {"redirect_to": external_url("auth.reset")})
+            except Exception:  # noqa: BLE001  unknown address, rate limit: same reply either way
+                current_app.logger.info("Password reset request not sent")
+        flash("If there's an account for that email, we've sent a link to reset your password. "
+              "It works once and expires after an hour.", "success")
+        return redirect(url_for("auth.login"))
+    return render_template("auth/forgot.html", email=(request.args.get("email") or "")[:254])
+
+
+@auth_bp.route("/reset", methods=["GET", "POST"])
+def reset():
+    """Choose a new password from the emailed link (?token_hash=...&type=recovery).
+    The link is only used when the form is submitted, so email scanners that open
+    links can't use it up."""
+    token_hash = (request.values.get("token_hash") or "").strip()
+    if not token_hash:
+        flash("That reset link isn't valid. Please ask for a new one.", "error")
+        return redirect(url_for("auth.forgot"))
+    if request.method == "POST":
+        password = request.form.get("password") or ""
+        if len(password) < MIN_PASSWORD:
+            flash(f"Please use at least {MIN_PASSWORD} characters.", "error")
+            return render_template("auth/reset.html", token_hash=token_hash)
+        if password != (request.form.get("confirm") or ""):
+            flash("The two passwords don't match.", "error")
+            return render_template("auth/reset.html", token_hash=token_hash)
+        client = _fresh_client()
+        try:
+            verified = client.auth.verify_otp({"token_hash": token_hash, "type": "recovery"})
+        except Exception:  # noqa: BLE001
+            verified = None
+        if not verified or not getattr(verified, "session", None):
+            flash("That reset link has expired or has already been used. Please ask for a new one.", "error")
+            return redirect(url_for("auth.forgot"))
+        try:
+            client.auth.update_user({"password": password})
+        except Exception as exc:  # noqa: BLE001
+            # The link is now used up, so a weak password means asking for a new link.
+            flash((_password_problem(exc) or "Couldn't change your password.")
+                  + " Please ask for a new reset link and try again.", "error")
+            return redirect(url_for("auth.forgot"))
+        _send_password_changed((getattr(verified.user, "email", None) or "") if verified.user else "")
+        session.clear()
+        flash("Your password has been changed. Please log in.", "success")
+        return redirect(url_for("auth.login"))
+    return render_template("auth/reset.html", token_hash=token_hash)
+
+
+def _send_password_changed(email):
+    """A heads-up after a reset, so someone whose account was taken over finds out."""
+    if not email:
+        return
+    emailer.send(email, "Your Crescopus password has been changed",
+                 "The password for your Crescopus account was just changed using a reset link.\n\n"
+                 "If this was you, there's nothing more to do.\n\n"
+                 "If it wasn't, reset your password straight away at "
+                 f"{external_url('auth.forgot')} and reply to this email to let us know.\n\n"
+                 "Crescopus, by Crescodigo Limited")
+
+
 @auth_bp.route("/logout")
 def logout():
     session.clear()
@@ -133,11 +228,7 @@ def _fresh_client():
 
 
 def _callback_url():
-    url = url_for("auth.oauth_callback", _external=True)
-    # Render serves over https but talks to the app over http behind its proxy.
-    if url.startswith("http://") and request.headers.get("X-Forwarded-Proto", "") == "https":
-        url = "https://" + url[len("http://"):]
-    return url
+    return external_url("auth.oauth_callback")
 
 
 def _start_session(auth_session, user):
