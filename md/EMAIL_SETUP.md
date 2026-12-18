@@ -18,14 +18,16 @@ With no key the app runs normally and skips (and logs) its own emails.
 
 ## Supabase dashboard (per project: test and live)
 
-1. **Authentication > Emails > Templates > Reset Password**: the link must be
+1. **Authentication > Emails > SMTP Settings**: switch on custom SMTP with SendGrid
+   (host `smtp.sendgrid.net`, port 587, user `apikey`, password = a SendGrid key),
+   sender `info@crescodigo.com`, name Crescopus. Supabase only allows template edits
+   once custom SMTP is on, and its built-in mailer sends just a few emails an hour.
+2. **Authentication > Emails > Templates > Reset Password**: the link must be
    `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery`
    (not `{{ .ConfirmationURL }}`), so it opens `/auth/reset` and is only used when
    the form is submitted.
-2. **Authentication > URL Configuration > Redirect URLs**: add
+3. **Authentication > URL Configuration > Redirect URLs**: add
    `<PUBLIC_URL>/auth/reset` (alongside `/auth/callback`).
-3. **Authentication > Providers > Email**: minimum password length 8.
-4. Recommended: **Authentication > Emails > SMTP Settings** using SendGrid
-   (host `smtp.sendgrid.net`, port 587, user `apikey`, password = a SendGrid key),
-   sender `info@crescodigo.com`. Supabase's built-in mailer is rate limited to a
-   few emails an hour and isn't meant for real users.
+4. **Authentication > Providers > Email**: minimum password length 8.
+
+Done on crescopus-test (18 Dec 2026): steps 1 to 3.
