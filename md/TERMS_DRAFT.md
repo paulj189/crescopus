@@ -1,5 +1,7 @@
 # DRAFT — Terms & Conditions and Privacy Policy (CrescoPlan / CrescoLedger model)
 
+> **Superseded (18 Dec 2026):** the live wording is now on the full pages at `/terms`, `/privacy` and `/refunds` (`app/templates/legal/`). Kept for history.
+
 **Status:** draft for Paul to review. Not live. The site still shows the current wording
 (in the Terms and Privacy pop-ups at the bottom of `app/templates/base.html`).
 This is not legal advice — have a solicitor review it before it replaces the live text.

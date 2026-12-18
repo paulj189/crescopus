@@ -59,8 +59,10 @@ def test_footer_and_terms_name_crescodigo_limited(client):
     page = client.get("/").get_data(as_text=True)
     assert "&copy; 2026 Crescodigo Limited" in page
     assert "Paul Johnson" not in page
-    assert "Crescopus and Crescodigo Limited accept no liability" in page   # terms + AI disclaimer
-    assert "by contacting Crescodigo Limited" in page                     # data requests
+    # Terms, the AI disclaimer and data requests now live on the full legal pages (phase 3).
+    for path in ("/terms", "/privacy", "/refunds"):
+        legal_page = client.get(path).get_data(as_text=True)
+        assert "Crescodigo Limited" in legal_page and "Paul Johnson" not in legal_page
 
 
 def test_no_personal_owner_name_left_in_app_or_terms():

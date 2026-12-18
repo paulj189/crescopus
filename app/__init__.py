@@ -20,6 +20,7 @@ def create_app():
     from app.plans.routes import plans_bp
     from app.ledger.routes import ledger_bp
     from app.revenue.routes import revenue_bp
+    from app.legal import legal_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(listings_bp)
@@ -34,6 +35,7 @@ def create_app():
     app.register_blueprint(plans_bp)
     app.register_blueprint(ledger_bp)
     app.register_blueprint(revenue_bp)
+    app.register_blueprint(legal_bp)
 
     # Template filters: clean user rich text before showing it, and turn tag slugs into labels.
     from app.utils import clean_list_html, clean_pitch_html

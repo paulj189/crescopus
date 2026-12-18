@@ -44,7 +44,7 @@
   </label>
   {% endif %}
 
-  <p class="cu-small cu-muted">By continuing you agree to the <a href="#" onclick="crescoModal.open('modal-terms');return false;">Terms</a> and <a href="#" onclick="crescoModal.open('modal-privacy');return false;">Privacy Policy</a>.</p>
+  <p class="cu-small cu-muted">By continuing you agree to our <a href="{{ url_for('legal.terms') }}" target="_blank" rel="noopener">Terms of Use</a> and confirm you have read our <a href="{{ url_for('legal.privacy') }}" target="_blank" rel="noopener">Privacy Notice</a>.</p>
   <button type="submit">Continue</button>
 </form>
 {% endblock %}
