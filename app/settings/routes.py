@@ -1,6 +1,10 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from app.extensions import get_supabase
-from app.utils import login_required, current_profile
+import logging
+import secrets
+
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from app import emailer
+from app.extensions import get_supabase, get_supabase_admin
+from app.utils import login_required, current_profile, external_url
 from app.constants import COUNTRIES
 
 settings_bp = Blueprint("settings", __name__, url_prefix="/settings", template_folder="../templates/settings")
@@ -31,4 +35,65 @@ def index():
             supabase.table("listings").select("id,title")
             .eq("developer_id", profile["id"]).order("created_at", desc=True).execute().data
         )
-    return render_template("settings/index.html", profile=profile, countries=COUNTRIES, my_apps=my_apps)
+    return render_template("settings/index.html", profile=profile, countries=COUNTRIES, my_apps=my_apps,
+                           close_token=_close_token())
+
+
+CLOSE_WORD = "CLOSE"
+log = logging.getLogger(__name__)
+
+
+def _close_token():
+    """A per-session token on the close form, so another site can't post it for you."""
+    if "close_token" not in session:
+        session["close_token"] = secrets.token_urlsafe(16)
+    return session["close_token"]
+
+
+def _signed_in_email():
+    """The email of the signed-in user, read before the sign-in is deleted."""
+    try:
+        user = get_supabase().auth.get_user()
+        return (getattr(getattr(user, "user", None), "email", None) or "").strip()
+    except Exception:
+        return ""
+
+
+@settings_bp.route("/close", methods=["POST"])
+@login_required
+def close_account():
+    """Close the signed-in account with public.close_account (sql/migration_close_account.sql).
+
+    Shared CrescoPlans stay with the partner; this person becomes "Former member" and
+    their sign-in is deleted, so the email can be used to sign up again."""
+    profile = current_profile()
+    if not profile:
+        return redirect(url_for("auth.logout"))
+    token = request.form.get("token") or ""
+    if not token or not secrets.compare_digest(token, session.get("close_token") or ""):
+        flash("Please try again from your Account page.", "error")
+        return redirect(url_for("settings.index"))
+    if (request.form.get("confirm") or "").strip().upper() != CLOSE_WORD:
+        flash(f"To close your account, type {CLOSE_WORD} in the box.", "error")
+        return redirect(url_for("settings.index") + "#close-account")
+
+    email = _signed_in_email()
+    try:
+        get_supabase_admin().rpc("close_account", {"p_profile_id": profile["id"]}).execute()
+    except Exception:
+        log.exception("close_account failed for %s", profile["id"])
+        flash("We couldn't close your account just now. Please try again, or email us.", "error")
+        return redirect(url_for("settings.index"))
+
+    if email:
+        emailer.send(email, "Your Crescopus account has been closed",
+                     "Your Crescopus account has been closed, as you asked.\n\n"
+                     "Your sign-in, badges and profile details have been removed, and your cards are "
+                     "no longer shown. Any CrescoPlans you shared have ended and stay, read-only, with "
+                     "the other person, where you appear as \"Former member\".\n\n"
+                     f"You're welcome back any time: {external_url('auth.signup')}\n\n"
+                     "If you didn't ask for this, reply to this email straight away.\n\n"
+                     "Crescopus, by Crescodigo Limited")
+    session.clear()
+    flash("Your account has been closed. Thank you for using Crescopus.", "success")
+    return redirect(url_for("index"))

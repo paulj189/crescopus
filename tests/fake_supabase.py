@@ -121,6 +121,7 @@ class FakeSupabase:
     def __init__(self):
         self.tables = {}
         self.rpc_results = {}
+        self.rpc_calls = []
 
     def rows(self, table):
         return self.tables.setdefault(table, [])
@@ -129,6 +130,9 @@ class FakeSupabase:
         return Query(self, name)
 
     def rpc(self, name, params=None):
+        self.rpc_calls.append((name, params))
+        if isinstance(self.rpc_results.get(name), Exception):
+            raise self.rpc_results[name]
         return _Run(Result(self.rpc_results.get(name, [])))
 
     def __getattr__(self, name):  # auth, storage: not used by the tested pages
