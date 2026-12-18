@@ -39,7 +39,7 @@ def test_builder_home_with_apps_says_list_another(client, people):
     assert html.index("List another app") < html.index("Needs your attention")
 
 
-@pytest.mark.parametrize("who,heading", [(BUILDER, "Your cards"), (GROWER, "Your card")])
+@pytest.mark.parametrize("who,heading", [(BUILDER, "Your cards"), (GROWER, "Your cards")])
 def test_home_cards_before_plans(client, people, who, heading):
     sign_in(client, who)
     html = client.get("/dashboard/").get_data(as_text=True)
