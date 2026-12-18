@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
+from app import attention
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile
 from app.constants import ACTIVE_STATUSES, EXPLORING
@@ -73,6 +74,7 @@ def new_from_listing(listing_id):
             "message": request.form["message"],
             "status": "pending",
         }).execute()
+        attention.notify_request(listing["developer_id"], listing.get("title"))
         flash("Request sent.", "success")
         return redirect(url_for("connection_requests.new_from_listing", listing_id=listing_id))
 
@@ -115,6 +117,7 @@ def new_from_grower(grower_id, listing_id):
             "message": request.form["message"],
             "status": "pending",
         }).execute()
+        attention.notify_request(grower_id, listing.get("title"))
         flash("Request sent.", "success")
         return redirect(url_for("connection_requests.new_from_grower", grower_id=grower_id, listing_id=listing_id))
 

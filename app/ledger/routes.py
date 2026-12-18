@@ -35,6 +35,7 @@ import time
 import requests
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, Response, jsonify
 
+from app import attention
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile
 from app.constants import ACTIVE_STATUSES, CURRENCIES, CURRENCY_SYMBOLS
@@ -370,6 +371,7 @@ def new(partnership_id):
                     "p_description": values["description"],
                     "p_receipt_url": values["receipt_url"], **amounts,
                 }).execute()
+                attention.notify_partner(partnership_id, "ledger_entry", "ledger.view", partnership_id=partnership_id)
                 other = ctx["name_of_role"][ctx["other_role"]]
                 note = ""
                 if values["kind"] == "time" and not ctx["rates"][ctx["me_role"]]["current"]:
@@ -417,6 +419,8 @@ def edit(partnership_id, entry_id):
                     "p_description": values["description"],
                     "p_receipt_url": values["receipt_url"], **amounts,
                 }).execute()
+                attention.notify_partner(partnership_id, "ledger_edited", "ledger.view",
+                                         partnership_id=partnership_id, _anchor=f"e-{entry_id}")
                 flash("Entry updated and sent back for confirmation.", "success")
                 return redirect(url_for("ledger.view", partnership_id=partnership_id))
             except Exception as err:  # noqa: BLE001
@@ -446,6 +450,8 @@ def query(partnership_id, entry_id):
         return redirect(url_for("ledger.view", partnership_id=partnership_id))
     try:
         get_supabase().rpc("query_ledger_entry", {"p_entry_id": entry_id, "p_note": note}).execute()
+        attention.notify_partner(partnership_id, "ledger_queried", "ledger.view",
+                                 partnership_id=partnership_id, _anchor=f"e-{entry_id}")
         flash("Query sent. The entry stays out of the totals until it's sorted.", "success")
     except Exception as err:  # noqa: BLE001
         flash(_rpc_error(err), "error")
@@ -530,6 +536,8 @@ def set_class(partnership_id, entry_id):
         return _back(partnership_id)
     result = _call("set_cost_class", {"p_entry_id": entry_id, "p_class": cls}, None)
     if result == "requested":
+        attention.notify_partner(partnership_id, "class_change", "ledger.view",
+                                 partnership_id=partnership_id, _anchor=f"e-{entry_id}")
         flash("Asked your partner to agree this is Recoverable. It stays Goodwill until they do.", "success")
     elif result:
         flash("Marked as Goodwill." if cls == "goodwill" else "Updated.", "success")
@@ -561,11 +569,13 @@ def propose_rate(partnership_id):
         flash("Choose whether the rate applies to your time logged at zero.", "error")
     else:
         other = ctx["name_of_role"][ctx["other_role"]]
-        _call("propose_rate", {"p_partnership_id": partnership_id,
-                               "p_hourly_rate": str(value.quantize(Decimal("0.01"))),
-                               "p_apply_to_pending": choice == "pending",
-                               "p_note": (request.form.get("note") or "").strip()[:300]},
-              f"Rate proposed. It applies once {other} agrees it.")
+        if _call("propose_rate", {"p_partnership_id": partnership_id,
+                                  "p_hourly_rate": str(value.quantize(Decimal("0.01"))),
+                                  "p_apply_to_pending": choice == "pending",
+                                  "p_note": (request.form.get("note") or "").strip()[:300]},
+                 f"Rate proposed. It applies once {other} agrees it.") is not None:
+            attention.notify_partner(partnership_id, "rate_proposed", "ledger.view",
+                                     partnership_id=partnership_id, _anchor="rates")
     return _back(partnership_id, "rates")
 
 
@@ -627,6 +637,8 @@ def new_recovery(partnership_id):
                 "p_note": values["note"], "p_entry_ids": ids,
             }, f"Settlement recorded. It reduces what's outstanding once {other} agrees it.")
             if ok:
+                attention.notify_partner(partnership_id, "recovery_proposed", "ledger.view",
+                                         partnership_id=partnership_id, _anchor="recovery")
                 return _back(partnership_id, "recovery")
         for e in errors:
             flash(e, "error")

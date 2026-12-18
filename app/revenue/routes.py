@@ -12,6 +12,7 @@ current version.
 """
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
 
+from app import attention
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile
 from app.constants import ACTIVE_STATUSES, CURRENCY_SYMBOLS
@@ -199,6 +200,8 @@ def edit(partnership_id):
         except Exception as err:  # noqa: BLE001 - show the database's message
             flash(f"The terms couldn't be saved: {_rpc_error(err)}", "error")
             return render_template("revenue/edit.html", draft=terms, base_version=base_version, **_options(), **ctx)
+        attention.notify_partner(partnership_id, "revenue_saved", "revenue.view",
+                                 partnership_id=partnership_id, version=version)
         flash(f"Saved as version {version}. {ctx['other']['full_name']} now needs to agree to it.", "success")
         return redirect(url_for("revenue.view", partnership_id=partnership_id))
 
