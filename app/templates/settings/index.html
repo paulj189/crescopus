@@ -1,5 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Account — Crescopus{% endblock %}
+{% block title %}Account — Crescopus
+<section class="cu-edit-panel cx-close-account" id="close-account" style="max-width:520px;margin-top:32px;">
+  <h2 class="cu-section-label">Close account</h2>
+  <details>
+    <summary>Close my Crescopus account</summary>
+    <p>Closing your account can't be undone. When you close it:</p>
+    <ul>
+      <li>Your sign-in (email, password and any linked Google, LinkedIn or GitHub account), badges and profile details are deleted.</li>
+      <li>Your cards are withdrawn and pending connection requests are declined.</li>
+      <li>Any CrescoPlans you're part of are ended but kept, read-only, for the other person. Their plan history, ledger entries and messages stay, shown as from "Former member".</li>
+    </ul>
+    <p>You can sign up again later with the same email, starting afresh.</p>
+    <form method="POST" action="{{ url_for('settings.close_account') }}">
+      <input type="hidden" name="token" value="{{ close_token }}">
+      <label for="confirm_close">Type CLOSE to confirm</label>
+      <input type="text" id="confirm_close" name="confirm" autocomplete="off" required pattern="[Cc][Ll][Oo][Ss][Ee]">
+      <button type="submit" class="cx-confirm-danger">Close my account</button>
+    </form>
+  </details>
+</section>
+{% endblock %}
 {% block content %}
 <h1>Account</h1>
 <p>
@@ -46,5 +66,25 @@
 
 <section class="cx-logout">
   <a class="cu-btn cu-btn-secondary" href="{{ url_for('auth.logout') }}">Log out</a>
+</section>
+
+<section class="cu-edit-panel cx-close-account" id="close-account" style="max-width:520px;margin-top:32px;">
+  <h2 class="cu-section-label">Close account</h2>
+  <details>
+    <summary>Close my Crescopus account</summary>
+    <p>Closing your account can't be undone. When you close it:</p>
+    <ul>
+      <li>Your sign-in (email, password and any linked Google, LinkedIn or GitHub account), badges and profile details are deleted.</li>
+      <li>Your cards are withdrawn and pending connection requests are declined.</li>
+      <li>Any CrescoPlans you're part of are ended but kept, read-only, for the other person. Their plan history, ledger entries and messages stay, shown as from "Former member".</li>
+    </ul>
+    <p>You can sign up again later with the same email, starting afresh.</p>
+    <form method="POST" action="{{ url_for('settings.close_account') }}">
+      <input type="hidden" name="token" value="{{ close_token }}">
+      <label for="confirm_close">Type CLOSE to confirm</label>
+      <input type="text" id="confirm_close" name="confirm" autocomplete="off" required pattern="[Cc][Ll][Oo][Ss][Ee]">
+      <button type="submit" class="cx-confirm-danger">Close my account</button>
+    </form>
+  </details>
 </section>
 {% endblock %}
