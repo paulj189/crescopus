@@ -157,7 +157,13 @@ def respond(request_id):
     if req["status"] == "withdrawn":
         flash(f"{sender['full_name']} withdrew this request.", "error")
         return redirect(url_for("dashboard.index"))
-    return render_template("connection_requests/respond.html", req=req, listing=listing, grower=grower, sender=sender)
+
+    # The sender's full card on the page: a grower's own card, or the builder's app card.
+    from app.browse.routes import app_card, grower_card
+    from_grower = req["initiated_by"] == req["grower_id"]
+    card = grower_card(supabase, req["grower_id"]) if from_grower else app_card(supabase, req["listing_id"])
+    return render_template("connection_requests/respond.html", req=req, listing=listing, grower=grower,
+                           sender=sender, from_grower=from_grower, card=card or {})
 
 
 @connection_requests_bp.route("/<request_id>/accept", methods=["POST"])

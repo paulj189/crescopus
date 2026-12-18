@@ -7,7 +7,7 @@ links still work without JavaScript and can be shared or bookmarked.
 import re
 import zlib
 
-from flask import Blueprint, render_template, request, url_for, abort, redirect, flash
+from flask import Blueprint, render_template, request, url_for, abort, redirect, flash, current_app
 
 from app.extensions import get_supabase
 from app.utils import (
@@ -59,9 +59,25 @@ def _short(text, limit=140):
 
 # ---------- browse grid ----------
 
+def browse_tabs(profile):
+    """The browse tabs this person may see, in order. Growers look for builders and builders
+    look for growers; same-role browsing needs SAME_ROLE_BROWSE. Visitors, and people who are
+    both, see both."""
+    if not profile or current_app.config.get("SAME_ROLE_BROWSE"):
+        return ["builders", "growers"]
+    tabs = []
+    if profile.get("is_grower"):
+        tabs.append("builders")
+    if profile.get("is_developer"):
+        tabs.append("growers")
+    return tabs or ["builders", "growers"]
+
+
 @browse_bp.route("/")
 def index():
-    tab = "growers" if request.args.get("tab") == "growers" else "builders"
+    tabs = browse_tabs(current_profile())
+    wanted = request.args.get("tab") or ("growers" if tabs == ["growers"] else "builders")
+    tab = wanted if wanted in tabs else tabs[0]
     q = _clean_search(request.args.get("q"))
     verified_only = request.args.get("verified") == "1"
 
@@ -138,7 +154,7 @@ def index():
         tab=tab, q=q, verified_only=verified_only,
         needs=needs, offers=offers,
         needs_options=needs_options, offers_options=offers_options,
-        cards=cards,
+        cards=cards, tabs=tabs,
     )
 
 
@@ -150,18 +166,57 @@ def _render_detail(partial_template, **ctx):
     return render_template("browse/detail_page.html", partial_template=partial_template, **ctx)
 
 
-@browse_bp.route("/app/<listing_id>")
-def app_detail(listing_id):
-    supabase = get_supabase()
+def other_apps(supabase, listing):
+    """The builder's other live apps, newest first, for "Other apps by this builder"."""
+    rows = (supabase.table("listings").select("id,title,tagline,hero_image_url")
+            .eq("developer_id", listing["developer_id"]).is_("withdrawn_at", "null")
+            .order("created_at", desc=True).limit(12).execute().data)
+    return [dict(r, initials=_initials(r["title"]), tint=_tint(r["id"])) for r in rows if r["id"] != listing["id"]]
+
+
+def app_card(supabase, listing_id):
+    """Everything the app card shows (the app, its builder, badges and other apps), or None."""
     # One round trip: the app, its builder and the builder's badges together.
     rows = (supabase.table("listings")
             .select("*, profiles(*, profile_verifications(kind))")
             .eq("id", listing_id).execute().data)
     if not rows:
-        abort(404)
+        return None
     listing = rows[0]
     builder = listing.pop("profiles", None) or {"id": listing["developer_id"], "full_name": "Unknown"}
     badges = {v["kind"] for v in builder.pop("profile_verifications", None) or []}
+    return dict(
+        listing=listing, builder=builder,
+        builder_initials=_initials(builder.get("full_name")), builder_tint=_tint(builder["id"]),
+        badges=[VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges],
+        id_verified="id" in badges,
+        other_apps=other_apps(supabase, listing),
+    )
+
+
+def grower_card(supabase, grower_id):
+    """Everything the grower card shows, or None."""
+    rows = (supabase.table("profiles").select("*, profile_verifications(kind)")
+            .eq("id", grower_id).eq("is_grower", True).execute().data)
+    if not rows:
+        return None
+    grower = rows[0]
+    badges = {v["kind"] for v in grower.pop("profile_verifications", None) or []}
+    return dict(
+        grower=grower,
+        initials=_initials(grower.get("full_name")), tint=_tint(grower_id),
+        badges=[VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges],
+        id_verified="id" in badges,
+    )
+
+
+@browse_bp.route("/app/<listing_id>")
+def app_detail(listing_id):
+    supabase = get_supabase()
+    ctx = app_card(supabase, listing_id)
+    if not ctx:
+        abort(404)
+    listing = ctx["listing"]
 
     viewer = current_profile()
     action = {"kind": "login"}
@@ -187,25 +242,16 @@ def app_detail(listing_id):
     elif listing.get("withdrawn_at"):
         action = {"kind": "withdrawn"}
 
-    return _render_detail(
-        "browse/_app_popup.html",
-        listing=listing, builder=builder,
-        builder_initials=_initials(builder.get("full_name")), builder_tint=_tint(builder["id"]),
-        badges=[VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges],
-        id_verified="id" in badges,
-        action=action,
-    )
+    return _render_detail("browse/_app_popup.html", action=action, **ctx)
 
 
 @browse_bp.route("/grower/<grower_id>")
 def grower_detail(grower_id):
     supabase = get_supabase()
-    rows = (supabase.table("profiles").select("*, profile_verifications(kind)")
-            .eq("id", grower_id).eq("is_grower", True).execute().data)
-    if not rows:
+    ctx = grower_card(supabase, grower_id)
+    if not ctx:
         abort(404)
-    grower = rows[0]
-    badges = {v["kind"] for v in grower.pop("profile_verifications", None) or []}
+    grower = ctx["grower"]
 
     viewer = current_profile()
     action = {"kind": "login"}
@@ -233,14 +279,7 @@ def grower_detail(grower_id):
     elif grower.get("grower_withdrawn_at"):
         action = {"kind": "withdrawn"}
 
-    return _render_detail(
-        "browse/_grower_popup.html",
-        grower=grower,
-        initials=_initials(grower.get("full_name")), tint=_tint(grower_id),
-        badges=[VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges],
-        id_verified="id" in badges,
-        action=action, my_listings=my_listings,
-    )
+    return _render_detail("browse/_grower_popup.html", action=action, my_listings=my_listings, **ctx)
 
 
 # ---------- Edit card (owner only) ----------

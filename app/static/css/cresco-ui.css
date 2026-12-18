@@ -924,3 +924,17 @@ input[type=range]{accent-color:var(--emerald);}
 .rv-spark text{fill:var(--cu-muted);font:10px var(--mono);}
 .rv-axis{stroke:var(--line);}
 @media (prefers-reduced-motion: reduce){.rv-bar span{transition:none;}}
+
+/* Phase 6: List your app button, request page card, other apps by this builder */
+.cu-btn-xl,a.cu-btn-xl{min-height:64px;padding:0 28px;font-size:17px;gap:10px;width:100%;max-width:420px;}
+.cu-btn-xl svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;}
+.cu-list-app{align-items:flex-start;gap:8px;}
+.cu-accept{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:640px;margin-bottom:12px;}
+.cu-request-card{margin-top:32px;display:flex;flex-direction:column;gap:14px;}
+.cu-request-card .cu-profile{background:var(--cu-card);border:1px solid var(--cu-card-line);border-radius:var(--cu-radius);padding:20px;}
+.cu-other-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.cu-other-app{display:flex;align-items:center;gap:12px;padding:8px;border:1px solid var(--cu-card-line);border-radius:var(--cu-radius-sm);color:inherit;text-decoration:none;}
+.cu-other-app:hover{background:var(--panel-2);}
+.cu-avatar-sm{width:40px;height:40px;font-size:15px;}
+.cu-other-text{display:flex;flex-direction:column;min-width:0;}
+.cu-other-name{font-weight:600;}

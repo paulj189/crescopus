@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Connection request — Crescopus{% endblock %}
+{% block main_class %}app-main-wide{% endblock %}
 {% block content %}
-{% set from_grower = req.initiated_by == req.grower_id %}
 <p class="cu-plan-kicker">{{ listing.title }}</p>
 <h1>Request from {{ sender.full_name }}</h1>
 <p class="cu-muted">
   {{ sender.full_name }} ({{ "Grower" if from_grower else "Builder" }}) would like to start a CrescoPlan with you for {{ listing.title }}.
-  <a class="cu-inline-link" href="{{ url_for('browse.grower_detail', grower_id=sender.id) if from_grower else url_for('browse.app_detail', listing_id=listing.id) }}">See their card</a>.
 </p>
 
 <blockquote class="cu-quote">{{ req.message }}</blockquote>
 
-<form method="POST" action="{{ url_for('connection_requests.accept', request_id=req.id) }}">
-  <p class="cu-small cu-muted">Accepting opens a shared CrescoPlan and private messages. Your email address is not shared.</p>
-  <button type="submit" class="cu-btn cu-btn-primary">Accept and start a CrescoPlan</button>
+{% if req.status == "pending" %}
+<form method="POST" action="{{ url_for('connection_requests.accept', request_id=req.id) }}" class="cu-accept">
+  <button type="submit" class="cu-btn cu-btn-primary">Accept: start a CrescoPlan (no obligation)</button>
+  <p class="cu-small cu-muted">Accepting opens a shared CrescoPlan in the Exploring stage, with private messages, so you can talk it through. Nothing is agreed until you both agree a plan, and either of you can end it at any time. Your email address is not shared.</p>
 </form>
 
 <details class="cu-decline">
@@ -26,4 +26,25 @@
     <button type="submit" class="cu-btn cu-btn-secondary">Decline request</button>
   </form>
 </details>
+{% else %}
+<p class="cu-muted">{{ "You've accepted this request." if req.status == "accepted" else "This request has been declined." }}</p>
+{% endif %}
+
+{% if card %}
+<section class="cu-request-card" aria-label="{{ sender.full_name }}'s card">
+  <h2 class="cu-plan-h">{{ "Their card" if from_grower else "Their app card" }}</h2>
+  {% with embedded=True %}
+    {% if from_grower %}
+      {% with grower=card.grower, initials=card.initials, tint=card.tint, badges=card.badges, id_verified=card.id_verified %}
+        {% include "browse/_grower_popup.html" %}
+      {% endwith %}
+    {% else %}
+      {% with listing=card.listing, builder=card.builder, builder_initials=card.builder_initials, builder_tint=card.builder_tint,
+              badges=card.badges, id_verified=card.id_verified, other_apps=card.other_apps %}
+        {% include "browse/_app_popup.html" %}
+      {% endwith %}
+    {% endif %}
+  {% endwith %}
+</section>
+{% endif %}
 {% endblock %}
