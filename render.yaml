@@ -30,3 +30,5 @@ services:
         sync: false
       - key: PUBLIC_URL
         sync: false
+      - key: SAME_ROLE_BROWSE
+        value: "false"

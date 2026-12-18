@@ -7,14 +7,18 @@
 <div class="cu-browse">
   <div class="cu-browse-head">
     <h1>Browse</h1>
+    {% if tabs | length > 1 %}
     <nav class="cu-seg" aria-label="Browse">
-      <a href="{{ url_for('browse.index') }}" {% if tab == 'builders' %}aria-current="page"{% endif %}>Builders &amp; apps</a>
+      <a href="{{ url_for('browse.index', tab='builders') }}" {% if tab == 'builders' %}aria-current="page"{% endif %}>Builders &amp; apps</a>
       <a href="{{ url_for('browse.index', tab='growers') }}" {% if tab == 'growers' %}aria-current="page"{% endif %}>Growers</a>
     </nav>
+    {% else %}
+    <p class="cu-muted">{{ "Growers" if tab == "growers" else "Builders & apps" }}</p>
+    {% endif %}
   </div>
 
   <form class="cu-browse-layout" method="get" action="{{ url_for('browse.index') }}" id="cu-filter-form">
-    {% if tab == 'growers' %}<input type="hidden" name="tab" value="growers">{% endif %}
+    <input type="hidden" name="tab" value="{{ tab }}">
 
     <details class="cu-filters" open>
       <summary class="cu-filters-toggle">Filters{% if filter_count %} ({{ filter_count }}){% endif %}</summary>
@@ -37,7 +41,7 @@
         </fieldset>
         <div class="cu-filter-actions">
           <button type="submit" class="cu-btn cu-btn-primary">Apply</button>
-          {% if filter_count or q %}<a class="cu-btn cu-btn-secondary" href="{{ url_for('browse.index', tab=tab if tab == 'growers' else None) }}">Clear</a>{% endif %}
+          {% if filter_count or q %}<a class="cu-btn cu-btn-secondary" href="{{ url_for('browse.index', tab=tab) }}">Clear</a>{% endif %}
         </div>
       </div>
     </details>
