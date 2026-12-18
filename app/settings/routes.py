@@ -91,7 +91,9 @@ def close_account():
                      "Your sign-in, badges and profile details have been removed, and your cards are "
                      "no longer shown. Any CrescoPlans you shared have ended and stay, read-only, with "
                      "the other person, where you appear as \"Former member\".\n\n"
-                     f"You're welcome back any time: {external_url('auth.signup')}\n\n"
+                     "This can't be undone. You're welcome to sign up again with the same email, but "
+                     "that creates a new account with no access to your old CrescoPlans: "
+                     f"{external_url('auth.signup')}\n\n"
                      "If you didn't ask for this, reply to this email straight away.\n\n"
                      "Crescopus, by Crescodigo Limited")
     session.clear()

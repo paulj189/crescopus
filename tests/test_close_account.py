@@ -32,6 +32,7 @@ def _token(client):
 def test_settings_shows_close_account_with_consequences(client, me):
     page = client.get("/settings/").get_data(as_text=True)
     assert "Close my account" in page and "Former member" in page
+    assert "can't be undone" in page and "completely new account" in page
     assert "Type CLOSE to confirm" in page and 'action="/settings/close"' in page
 
 
@@ -57,7 +58,8 @@ def test_close_calls_function_signs_out_and_emails(client, db, me, sent):
     with client.session_transaction() as s:
         assert "user_id" not in s and "access_token" not in s
     assert len(sent) == 1 and sent[0][0] == "me@example.com"
-    assert "Former member" in sent[0][2]
+    assert "Former member" in sent[0][2] and "can't be undone" in sent[0][2]
+    assert "no access to your old CrescoPlans" in sent[0][2]
 
 
 def test_close_failure_keeps_you_signed_in(client, db, me, sent):
