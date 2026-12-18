@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
+from app import attention
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile
 from app.constants import ACTIVE_STATUSES, EXPLORING
@@ -39,6 +40,18 @@ def _already_connected(state, listing, grower=None):
     return None
 
 
+def _insert_request(supabase, row):
+    """Save a new pending request. False if one is already pending for this app and grower
+    (sql/migration_attention_emails.sql allows only one, so a double-click can't send two)."""
+    try:
+        supabase.table("connection_requests").insert(row).execute()
+        return True
+    except Exception as err:  # noqa: BLE001
+        if "connection_requests_one_pending" in str(err) or "23505" in str(err):
+            return False
+        raise
+
+
 @connection_requests_bp.route("/listing/<listing_id>/new", methods=["GET", "POST"])
 @login_required
 def new_from_listing(listing_id):
@@ -66,13 +79,15 @@ def new_from_listing(listing_id):
             flash("Please confirm you understand Crescopus's role before sending this.", "error")
             return render_template("connection_requests/new.html", listing=listing)
 
-        supabase.table("connection_requests").insert({
+        if not _insert_request(supabase, {
             "listing_id": listing_id,
             "grower_id": profile["id"],
             "initiated_by": profile["id"],
             "message": request.form["message"],
             "status": "pending",
-        }).execute()
+        }):
+            return redirect(url_for("connection_requests.new_from_listing", listing_id=listing_id))
+        attention.notify_request(listing["developer_id"], listing.get("title"))
         flash("Request sent.", "success")
         return redirect(url_for("connection_requests.new_from_listing", listing_id=listing_id))
 
@@ -108,13 +123,15 @@ def new_from_grower(grower_id, listing_id):
             flash("Please confirm you understand Crescopus's role before sending this.", "error")
             return render_template("connection_requests/new.html", listing=listing, grower=grower)
 
-        supabase.table("connection_requests").insert({
+        if not _insert_request(supabase, {
             "listing_id": listing_id,
             "grower_id": grower_id,
             "initiated_by": profile["id"],
             "message": request.form["message"],
             "status": "pending",
-        }).execute()
+        }):
+            return redirect(url_for("connection_requests.new_from_grower", grower_id=grower_id, listing_id=listing_id))
+        attention.notify_request(grower_id, listing.get("title"))
         flash("Request sent.", "success")
         return redirect(url_for("connection_requests.new_from_grower", grower_id=grower_id, listing_id=listing_id))
 

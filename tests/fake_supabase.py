@@ -27,8 +27,9 @@ class Query:
         self.action, self.payload = "insert", payload
         return self
 
-    def upsert(self, payload, **kwargs):
+    def upsert(self, payload, on_conflict=None, **kwargs):
         self.action, self.payload = "upsert", payload
+        self.on_conflict = [c.strip() for c in on_conflict.split(",")] if on_conflict else None
         return self
 
     def update(self, payload, **kwargs):
@@ -90,7 +91,14 @@ class Query:
         if self.action in ("insert", "upsert"):
             items = self.payload if isinstance(self.payload, list) else [self.payload]
             out = []
+            keys = getattr(self, "on_conflict", None) if self.action == "upsert" else None
             for item in items:
+                if keys:
+                    same = [r for r in self.db.rows(self.table) if all(str(r.get(k)) == str(item.get(k)) for k in keys)]
+                    if same:
+                        same[0].update(copy.deepcopy(item))
+                        out.append(same[0])
+                        continue
                 row = {"id": str(uuid.uuid4()), **copy.deepcopy(item)}
                 self.db.rows(self.table).append(row)
                 out.append(row)

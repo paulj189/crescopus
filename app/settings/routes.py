@@ -39,6 +39,25 @@ def index():
                            close_token=_close_token())
 
 
+@settings_bp.route("/emails", methods=["POST"])
+@login_required
+def emails():
+    """The switch for attention emails (app/attention.py)."""
+    profile = current_profile()
+    if not profile:
+        return redirect(url_for("settings.index"))
+    on = bool(request.form.get("attention_emails"))
+    try:
+        get_supabase().table("profiles").update({"attention_emails": on}).eq("id", profile["id"]).execute()
+    except Exception:
+        log.exception("Saving attention_emails failed for %s", profile["id"])
+        flash("We couldn't save your email setting just now. Please try again.", "error")
+        return redirect(url_for("settings.index") + "#emails")
+    flash("We'll email you when something needs your attention." if on
+          else "Attention emails are off. You'll still see everything on your dashboard.", "success")
+    return redirect(url_for("settings.index") + "#emails")
+
+
 CLOSE_WORD = "CLOSE"
 log = logging.getLogger(__name__)
 

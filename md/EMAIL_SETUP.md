@@ -31,3 +31,10 @@ With no key the app runs normally and skips (and logs) its own emails.
 4. **Authentication > Providers > Email**: minimum password length 8.
 
 Done on crescopus-test (18 Dec 2026): steps 1 to 3.
+
+## Attention emails (phase 5)
+Run `sql/migration_attention_emails.sql` once in the Supabase SQL editor (test, then live). It allows only one pending connection request per app and grower (older duplicates are marked withdrawn), and adds
+`profiles.attention_emails` (the Settings switch, on by default) and `message_email_notices`
+(at most one message email per conversation until it's read). No new env vars: the emails use
+`SENDGRID_API_KEY`, `EMAIL_FROM` and `PUBLIC_URL` from phase 4, and look up each partner's
+address with the existing `SUPABASE_SECRET_KEY`.

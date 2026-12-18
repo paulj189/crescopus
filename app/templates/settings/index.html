@@ -1,25 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Account — Crescopus
-<section class="cu-edit-panel cx-close-account" id="close-account" style="max-width:520px;margin-top:32px;">
-  <h2 class="cu-section-label">Close account</h2>
-  <details>
-    <summary>Close my Crescopus account</summary>
-    <p><strong>Closing your account is permanent and can't be undone.</strong> When you close it:</p>
-    <ul>
-      <li>Your sign-in (email, password and any linked Google, LinkedIn or GitHub account), badges and profile details are deleted.</li>
-      <li>Your cards are withdrawn and pending connection requests are declined.</li>
-      <li>Any CrescoPlans you're part of are ended but kept, read-only, for the other person. Their plan history, ledger entries and messages stay, shown as from "Former member".</li>
-    </ul>
-    <p>You can sign up again later with the same email, but that creates a completely new account. It won't be linked to this one, and you won't get back access to your old CrescoPlans, ledger entries or messages.</p>
-    <form method="POST" action="{{ url_for('settings.close_account') }}">
-      <input type="hidden" name="token" value="{{ close_token }}">
-      <label for="confirm_close">Type CLOSE to confirm</label>
-      <input type="text" id="confirm_close" name="confirm" autocomplete="off" required pattern="[Cc][Ll][Oo][Ss][Ee]">
-      <button type="submit" class="cx-confirm-danger">Close my account</button>
-    </form>
-  </details>
-</section>
-{% endblock %}
+{% block title %}Account — Crescopus{% endblock %}
 {% block content %}
 <h1>Account</h1>
 <p>
@@ -63,6 +43,18 @@
   </div>
   <button type="submit">Save</button>
 </form>
+
+<section class="cu-edit-panel" id="emails" style="max-width:520px;margin-top:32px;">
+  <h2 class="cu-section-label">Emails</h2>
+  <form method="POST" action="{{ url_for('settings.emails') }}">
+    <label>
+      <input type="checkbox" name="attention_emails" value="1" {% if profile.attention_emails is not false %}checked{% endif %}>
+      Email me when something needs my attention
+    </label>
+    <p class="cu-muted cu-small">A new connection request, a CrescoPlan or revenue change to agree, a ledger entry or dispute, or a new message. For messages we send at most one email per conversation until you've read it. Account emails, such as password resets, are always sent.</p>
+    <button type="submit" class="cu-btn cu-btn-secondary">Save email setting</button>
+  </form>
+</section>
 
 <section class="cx-logout">
   <a class="cu-btn cu-btn-secondary" href="{{ url_for('auth.logout') }}">Log out</a>

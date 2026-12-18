@@ -8,6 +8,7 @@ are all simply active now.
 """
 from datetime import datetime, timezone
 from flask import Blueprint, render_template, request, redirect, url_for, flash
+from app import attention
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile, mark_partnership_read, get_unread_partnerships
 from app.constants import ACTIVE_STATUSES
@@ -111,6 +112,7 @@ def send_message(partnership_id):
             "body": body,
         }).execute()
         mark_partnership_read(get_supabase(), partnership_id, profile["id"])
+        attention.notify_message(partnership_id)
         other_id = partnership["grower_id"] if profile["id"] == partnership["developer_id"] else partnership["developer_id"]
         rows = get_supabase().table("profiles").select("full_name").eq("id", other_id).execute().data
         other = (rows[0]["full_name"] if rows else "") or "Your partner"

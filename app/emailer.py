@@ -3,7 +3,7 @@ Uses whichever key is set, SendGrid first. With neither, emails are skipped and 
 so local runs and tests never send anything.
 
 Password reset and sign-up confirmation emails are sent by Supabase Auth itself; this
-module sends Crescopus's own emails (password-changed notices now, attention emails next)."""
+module sends Crescopus's own emails (password-changed notices, and attention emails via app/attention.py)."""
 import os
 import re
 

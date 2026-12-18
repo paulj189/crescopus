@@ -15,6 +15,7 @@ from decimal import Decimal
 
 from flask import render_template, request, redirect, url_for, flash, abort
 
+from app import attention
 from app.extensions import get_supabase, get_supabase_admin
 from app.utils import login_required
 from app.ledger import ai_summary
@@ -179,6 +180,8 @@ def dispute_new(partnership_id):
                     "p_partnership_id": partnership_id, "p_entry_ids": values["entry_ids"],
                     "p_reason": values["reason"], "p_wanted": values["wanted"] or None,
                 }).execute().data
+                attention.notify_partner(partnership_id, "dispute_raised", "ledger.dispute_view",
+                                         partnership_id=partnership_id, dispute_id=new_id)
                 other = ctx["name_of_role"][ctx["other_role"]]
                 flash(f"Dispute raised. Those entries are locked until it's settled. {other} can now give their side.",
                       "success")
@@ -207,9 +210,11 @@ def dispute_message(partnership_id, dispute_id):
     if not body:
         flash("Write your message first.", "error")
     else:
-        _call("add_dispute_message", {"p_dispute_id": dispute_id, "p_body": body,
-                                      "p_evidence_url": (request.form.get("evidence_url") or "").strip()[:500] or None},
-              "Added to the dispute.")
+        if _call("add_dispute_message", {"p_dispute_id": dispute_id, "p_body": body,
+                                         "p_evidence_url": (request.form.get("evidence_url") or "").strip()[:500] or None},
+                 "Added to the dispute.") is not None:
+            attention.notify_partner(partnership_id, "dispute_message", "ledger.dispute_view",
+                                     partnership_id=partnership_id, dispute_id=dispute_id)
     return _back(partnership_id, dispute_id)
 
 
@@ -239,9 +244,11 @@ def dispute_propose(partnership_id, dispute_id):
         actions.append(line)
     if not errors:
         other = ctx["name_of_role"][ctx["other_role"]]
-        _call("propose_dispute_resolution", {"p_dispute_id": dispute_id, "p_actions": actions,
-                                             "p_note": (request.form.get("note") or "").strip()[:2000] or None},
-              f"Proposal sent. If {other} agrees, it's applied to the ledger straight away.")
+        if _call("propose_dispute_resolution", {"p_dispute_id": dispute_id, "p_actions": actions,
+                                                "p_note": (request.form.get("note") or "").strip()[:2000] or None},
+                 f"Proposal sent. If {other} agrees, it's applied to the ledger straight away.") is not None:
+            attention.notify_partner(partnership_id, "dispute_proposal", "ledger.dispute_view",
+                                     partnership_id=partnership_id, dispute_id=dispute_id)
     for e in errors:
         flash(e, "error")
     return _back(partnership_id, dispute_id)

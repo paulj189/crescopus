@@ -10,6 +10,7 @@ from datetime import date
 
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
 
+from app import attention
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile, clean_list_html
 
@@ -297,11 +298,14 @@ def agree(partnership_id):
     if not request.form.get("confirm"):
         flash("Please tick the box to confirm you've read this version.", "error")
         return redirect(url_for("plans.view", partnership_id=partnership_id))
+    version = request.form.get("version", type=int)
     try:
-        get_supabase().rpc("agree_plan", {
-            "p_plan_id": ctx["plan"]["id"], "p_version": request.form.get("version", type=int),
-        }).execute()
+        get_supabase().rpc("agree_plan", {"p_plan_id": ctx["plan"]["id"], "p_version": version}).execute()
         flash("You've agreed to this version.", "success")
+        partner_agreed = ctx["grower_agreed"] if ctx["me_role"] == "builder" else ctx["builder_agreed"]
+        if version == ctx["plan"]["version"] and not partner_agreed:
+            attention.notify_partner(partnership_id, "plan_agreed", "plans.view",
+                                     partnership_id=partnership_id, version=version)
     except Exception as err:  # noqa: BLE001
         flash(_rpc_error(err), "error")
     return redirect(url_for("plans.view", partnership_id=partnership_id))
