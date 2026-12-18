@@ -24,3 +24,9 @@ services:
         sync: false
       - key: CRESCONTENT_VERIFY
         sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: PUBLIC_URL
+        sync: false

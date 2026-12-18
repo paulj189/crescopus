@@ -1,7 +1,16 @@
 from functools import wraps
-from flask import session, redirect, url_for, g
+from flask import session, redirect, url_for, g, request
 from app.extensions import get_supabase
 from app.constants import EXPLORING
+
+
+def external_url(endpoint, **values):
+    """Full address for links that leave the site (emails, OAuth).
+    Render serves https but talks to the app over http behind its proxy."""
+    url = url_for(endpoint, _external=True, **values)
+    if url.startswith("http://") and request.headers.get("X-Forwarded-Proto", "") == "https":
+        url = "https://" + url[len("http://"):]
+    return url
 
 
 def login_required(view):

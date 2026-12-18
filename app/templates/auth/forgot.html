@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Reset your password — Crescopus{% endblock %}
+{% block content %}
+<h1>Reset your password</h1>
+<p class="cu-muted">Enter your account's email and we'll send you a link to choose a new password.</p>
+<form method="POST" class="cx-auth-form">
+  <div>
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" value="{{ email }}" autocomplete="email" required>
+  </div>
+  <button type="submit">Send reset link</button>
+</form>
+<p class="cu-small cu-muted cx-auth-switch">Signed up with Google, LinkedIn or GitHub? Use that button on the <a href="{{ url_for('auth.login') }}">login page</a> instead.</p>
+{% endblock %}

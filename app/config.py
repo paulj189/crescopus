@@ -15,3 +15,6 @@ class Config:
     # "Continue with LinkedIn" on Log in and Sign up. On unless LINKEDIN_LOGIN is set to
     # 0/false/no/off, e.g. if the LinkedIn app or the Supabase provider stops working.
     LINKEDIN_LOGIN = os.environ.get("LINKEDIN_LOGIN", "true").strip().lower() not in ("0", "false", "no", "off")
+    # This app's own address (e.g. https://test.crescopus.com), for links in emails sent
+    # outside a web request. Pages use the address they were opened on.
+    PUBLIC_URL = os.environ.get("PUBLIC_URL", "").strip().rstrip("/")

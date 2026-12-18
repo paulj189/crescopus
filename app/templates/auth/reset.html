@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Choose a new password — Crescopus{% endblock %}
+{% block content %}
+<h1>Choose a new password</h1>
+<form method="POST" class="cx-auth-form">
+  <input type="hidden" name="token_hash" value="{{ token_hash }}">
+  <div>
+    <label for="password">New password</label>
+    <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required>
+    <p class="cu-small cu-muted">At least 8 characters.</p>
+  </div>
+  <div>
+    <label for="confirm">Type it again</label>
+    <input type="password" id="confirm" name="confirm" minlength="8" autocomplete="new-password" required>
+  </div>
+  <button type="submit">Change password</button>
+</form>
+{% endblock %}
