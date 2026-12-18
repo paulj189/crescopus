@@ -149,3 +149,39 @@ def test_builder_home_always_says_your_cards(client, people):
     sign_in(client, BUILDER)
     _listing(people, APP1, "Appy")
     assert "Your cards</h2>" in client.get("/dashboard/").get_data(as_text=True)
+
+
+# ---- Active CrescoPlans badge ---------------------------------------------------
+def _plan(db, status, lid=APP1):
+    import uuid
+    db.rows("partnerships").append({"id": str(uuid.uuid4()), "listing_id": lid, "status": status, "developer_id": BUILDER,
+                                    "grower_id": GROWER, "started_at": "2026-12-01T00:00:00+00:00", "listings": {"title": "Appy"}})
+
+
+def test_badge_counts_only_active_plans(client, people):
+    _listing(people, APP1, "Appy")
+    _plan(people, "exploring")
+    _plan(people, "formalised")
+    _plan(people, "ended")
+    _plan(people, "disconnected")
+    sign_in(client, GROWER)
+    grid = client.get("/browse/").get_data(as_text=True)
+    assert "2 active CrescoPlans" in grid
+    card = client.get(f"/browse/app/{APP1}").get_data(as_text=True)
+    assert "2 active CrescoPlans" in card
+    assert "Builders can work with several growers. You're welcome to apply." in card
+    assert "Gus Grower" not in card  # partners are never named
+
+
+def test_badge_singular(client, people):
+    _listing(people, APP1, "Appy")
+    _plan(people, "formalised")
+    assert "1 active CrescoPlan<" in client.get("/browse/").get_data(as_text=True)
+
+
+def test_no_badge_without_active_plans(client, people):
+    _listing(people, APP1, "Appy")
+    _plan(people, "ended")
+    assert "active CrescoPlan" not in client.get("/browse/").get_data(as_text=True)
+    card = client.get(f"/browse/app/{APP1}").get_data(as_text=True)
+    assert "active CrescoPlan" not in card and "welcome to apply" not in card

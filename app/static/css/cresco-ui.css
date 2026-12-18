@@ -938,3 +938,6 @@ input[type=range]{accent-color:var(--emerald);}
 .cu-avatar-sm{width:40px;height:40px;font-size:15px;}
 .cu-other-text{display:flex;flex-direction:column;min-width:0;}
 .cu-other-name{font-weight:600;}
+.cu-plans-badge{display:inline-flex;align-self:flex-start;align-items:center;padding:3px 10px;border-radius:999px;background:var(--cu-card);border:1px solid var(--cu-card-line);color:var(--cu-offers-ink);font-size:12px;font-weight:600;}
+.cu-plans-note{display:flex;flex-direction:column;gap:4px;margin:8px 0;}
+.cu-plans-note p{margin:0;}
