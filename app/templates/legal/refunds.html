@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Refund and Cancellation Policy — Crescopus{% endblock %}
+{% block main_class %}cx-legal{% endblock %}
+{% block content %}
+{% set mail %}<a href="mailto:{{ legal_email }}">{{ legal_email }}</a>{% endset %}
+<h1>Crescopus Refund and Cancellation Policy</h1>
+<p class="cu-muted">Last updated: {{ legal_updated }}</p>
+
+<h2>1. Who you buy from</h2>
+<p>Crescopus is provided by <strong>Crescodigo Limited</strong> (company number 17569621). Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle handles checkout, payment, tax, invoices, receipts and refunds, and its <a href="https://www.paddle.com/legal/buyer-terms" target="_blank" rel="noopener">Buyer Terms</a> and <a href="https://www.paddle.com/legal/refund-policy" target="_blank" rel="noopener">Refund Policy</a> also apply to your purchase. This policy works alongside our <a href="{{ url_for('legal.terms') }}">Terms of Use</a>.</p>
+
+<h2>2. What you pay for</h2>
+<p>Listing apps, Grower cards, browsing and connection requests are free, and Growers never pay. Builders pay a monthly or yearly subscription, priced by the number of active CrescoPlans. CrescoPlans started during our founder period are free for the life of the CrescoPlan. We never take a percentage of your revenue.</p>
+
+<h2>3. Free trial</h2>
+<p>After the founder period, each account starts with a free {{ trial_days }}-day trial. You don't pay anything or give card details during the trial, and nothing is charged when it ends. If you don't subscribe, CrescoPlans above the free limit become read-only for both people in them; nothing is deleted.</p>
+
+<h2>4. Refunds</h2>
+<p>4.1 <strong>{{ refund_days }}-day refunds.</strong> If you are not happy, you can ask for a full refund of any payment within {{ refund_days }} days of that payment, for any reason. This covers your first subscription payment and renewals, monthly or yearly.</p>
+<p>4.2 <strong>How to ask.</strong> Use the link in your Paddle receipt email, or go to <a href="https://paddle.net" target="_blank" rel="noopener">paddle.net</a>, find your order and choose <em>Request refund</em>. You can also email us at {{ mail }} with the email address you paid with, and we will arrange it with Paddle.</p>
+<p>4.3 <strong>What happens next.</strong> Paddle refunds you to the payment method you used, normally within 14 days of approving the refund. How long it takes to reach your account depends on your bank or card provider. When a subscription payment is refunded, that subscription is cancelled, and CrescoPlans above the free limit become read-only; nothing is deleted.</p>
+<p>4.4 <strong>After {{ refund_days }} days.</strong> Payments are not normally refunded after {{ refund_days }} days. We will still give a refund where the law requires it, where the Service is faulty and we cannot fix it, or where we withdraw something you have paid for (in which case we refund the part you have not received).</p>
+<p>4.5 <strong>Interruptions.</strong> Short interruptions to the Service, such as planned maintenance or a temporary outage at one of our providers, don't count as the Service being faulty and don't on their own give a right to a refund or credit after {{ refund_days }} days (see clause 10 of our <a href="{{ url_for('legal.terms') }}">Terms of Use</a>). Your legal rights as a consumer are not affected.</p>
+
+<h2>5. Cancelling your subscription</h2>
+<p>5.1 You can cancel at any time using <strong>Manage billing</strong> on your Account page in Crescopus, which opens Paddle's customer portal, or by emailing {{ mail }}. Your subscription then stays live until the end of the period you have paid for and is not renewed, so you will not be charged again.</p>
+<p>5.2 Cancelling does not refund the current period by itself. If the payment was made in the last {{ refund_days }} days, you can also ask for a refund as explained in section 4.</p>
+<p>5.3 When a subscription ends, CrescoPlans above the free limit become read-only for both people in them until you subscribe again or end other CrescoPlans. Your plans, ledgers and messages stay saved.</p>
+
+<h2>6. Changing plans</h2>
+<p>If you switch between plans, or between monthly and yearly, the difference for the rest of the current period is charged or credited straight away. If you move to a smaller plan, CrescoPlans above its limit become read-only.</p>
+
+<h2>7. Closing your account</h2>
+<p>Closing your account cancels any subscription straight away. It does not refund the rest of the billing period by itself, but you can still ask for a refund of any payment made in the last {{ refund_days }} days as explained in section 4.</p>
+
+<h2>8. Your legal rights</h2>
+<p>If you are a consumer, nothing in this policy affects your legal rights, including any right to cancel under the law of the UK or your country. If anything in this policy is inconsistent with Paddle's Buyer Terms or Refund Policy, Paddle's terms apply to your purchase.</p>
+
+<h2>9. Contact us</h2>
+<p>For questions about billing, cancellations or refunds, email {{ mail }} or call <a href="tel:{{ legal_phone|replace(' ', '') }}">{{ legal_phone }}</a>.</p>
+{% endblock %}

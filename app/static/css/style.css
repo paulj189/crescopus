@@ -285,3 +285,15 @@ h1 em{font-style:italic;color:var(--brass-ink);font-weight:500;}
   background:rgba(255,255,255,.9);font-size:26px;line-height:1;cursor:pointer;color:var(--ink);}
 @media (max-width:600px){.tour-play{width:72px;height:72px;margin:-36px 0 0 -36px;}.tour-play svg{width:30px;height:30px;}.tour-label{top:calc(50% + 48px);}}
 @media (prefers-reduced-motion: reduce){.watch-icon{animation:none;}.tour-thumb img{transition:none;}}
+
+/* Legal pages: Terms, Privacy, Refunds */
+.cx-legal{max-width:760px;}
+.cx-legal h2{margin-top:1.8em;font-size:1.25rem;}
+.cx-legal p,.cx-legal li{line-height:1.6;}
+.cx-legal-notice{padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.6);font-size:.95rem;}
+.cx-legal-list{padding-left:1.6em;}
+.cx-table-wrap{overflow-x:auto;}
+.cx-legal-table{width:100%;border-collapse:collapse;font-size:.9rem;background:rgba(255,255,255,.6);}
+.cx-legal-table th,.cx-legal-table td{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:top;}
+.cx-legal-table th{background:rgba(243,244,239,.9);}
+.cx-agree{margin:4px 0 0;}
