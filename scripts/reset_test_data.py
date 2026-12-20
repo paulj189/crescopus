@@ -1,6 +1,6 @@
 """Clear Crescopus test data from the Supabase test project.
 
-Deletes every Cresco, plan, ledger, dispute, message, connection request, app
+Deletes every CrescoPlan, ledger, dispute, message (and its email notices), connection request, app
 card, revenue agreement and uploaded image, and (unless --keep-users) every
 account. Keeps the Needs / Offers tag list and the site's content pages.
 
@@ -33,7 +33,7 @@ DATA_TABLES = [
     ("plan_versions", "id"), ("plan_signoffs", "plan_id"),
     ("plan_actions", "id"), ("plan_measures", "id"), ("cresco_plans", "id"),
     ("revenue_versions", "id"), ("revenue_signoffs", "agreement_id"), ("revenue_agreements", "id"),
-    ("message_reads", "partnership_id"), ("messages", "id"),
+    ("message_email_notices", "partnership_id"), ("message_reads", "partnership_id"), ("messages", "id"),
     ("revenue_reports", "id"), ("engagement_reports", "id"), ("gap_offers", "id"), ("reviews", "id"),
     ("partnerships", "id"), ("connection_requests", "id"),
     ("listing_images", "id"), ("revenue_streams", "id"), ("proposals", "id"), ("listings", "id"),
