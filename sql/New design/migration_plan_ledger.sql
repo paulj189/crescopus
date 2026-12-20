@@ -174,15 +174,21 @@ create or replace function public.save_plan(
 language plpgsql security definer set search_path = public as $$
 declare
   v_version integer;
+  v_first   boolean;
 begin
   if not is_plan_party(p_plan_id) then
     raise exception 'Not a party to this plan';
   end if;
 
+  v_first := not exists (select 1 from plan_versions where plan_id = p_plan_id);
+  if v_first then
+    delete from plan_signoffs where plan_id = p_plan_id;
+  end if;
+
   update cresco_plans
      set agreed_needs_html  = p_needs_html,
          agreed_offers_html = p_offers_html,
-         version            = version + 1,
+         version            = case when v_first then version else version + 1 end,
          updated_by         = auth.uid(),
          updated_at         = now()
    where id = p_plan_id
