@@ -39,9 +39,10 @@ DATA_TABLES = [
     ("listing_images", "id"), ("revenue_streams", "id"), ("proposals", "id"), ("listings", "id"),
 ]
 # Linked to accounts: cleared only when the accounts go too.
+# (mc_view_log is left alone: it is append-only by design and has no links to accounts.)
 ACCOUNT_TABLES = [
     ("ai_usage", "id"), ("premium_interest", "profile_id"), ("account_entitlements", "profile_id"),
-    ("profile_verifications", "profile_id"), ("mc_members", "user_id"), ("mc_view_log", "id"),
+    ("profile_verifications", "profile_id"), ("mc_members", "user_id"),
     ("profiles", "id"),
 ]
 BUCKETS = ["listing-media"]
