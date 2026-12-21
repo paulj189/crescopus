@@ -1,0 +1,57 @@
+{# Paddle.js: checkout overlay and prices in the visitor's own currency for every [data-price-for]
+   span. Needs paddle = {"ready", "env", "token"}. The server-side text stays if Paddle.js can't load. #}
+{% if paddle.ready %}
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+  {% if paddle.env == "sandbox" %}Paddle.Environment.set('sandbox');{% endif %}
+  Paddle.Initialize({ token: {{ paddle.token|tojson }} });
+</script>
+{% endif %}
+<script>
+(function () {
+  if (!window.Paddle) return;
+  // Prices in the visitor's currency.
+  var spans = document.querySelectorAll('[data-price-for]'), ids = [];
+  spans.forEach(function (s) { if (s.dataset.priceFor && ids.indexOf(s.dataset.priceFor) < 0) ids.push(s.dataset.priceFor); });
+  function tidy(t) { return t.replace(/[.,]00(?=\D*$)/, ''); }
+  if (ids.length && Paddle.PricePreview) {
+    Promise.all(ids.map(function (id) {
+      return Paddle.PricePreview({ items: [{ priceId: id, quantity: 1 }] }).then(function (r) {
+        return { id: id, text: tidy(r.data.details.lineItems[0].formattedTotals.total) };
+      }).catch(function () { return null; });
+    })).then(function (list) {
+      var by = {};
+      list.forEach(function (p) { if (p) by[p.id] = p; });
+      spans.forEach(function (s) {
+        var p = by[s.dataset.priceFor];
+        if (p) s.textContent = p.text + (s.dataset.period ? ' a ' + s.dataset.period : '');
+      });
+    });
+  }
+  // Checkout buttons (Account page).
+  var box = document.getElementById('billing');
+  document.querySelectorAll('[data-plan-price]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var opts = {
+        items: [{ priceId: btn.dataset.planPrice, quantity: 1 }],
+        customData: { profile_id: box.dataset.profile },
+        settings: { successUrl: box.dataset.success, displayMode: 'overlay' }
+      };
+      if (box.dataset.email) opts.customer = { email: box.dataset.email };
+      Paddle.Checkout.open(opts);
+    });
+  });
+  // After checkout: wait for Paddle's webhook, then reload.
+  if (box && box.dataset.waiting) {
+    var tries = 0;
+    (function poll() {
+      fetch(box.dataset.waiting, { headers: { 'X-Requested-With': 'fetch' } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.subscribed) { window.location = window.location.pathname + '#billing'; window.location.reload(); }
+          else if (++tries < 40) setTimeout(poll, 3000);
+        }).catch(function () { if (++tries < 40) setTimeout(poll, 3000); });
+    })();
+  }
+})();
+</script>

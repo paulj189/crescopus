@@ -32,3 +32,29 @@ services:
         sync: false
       - key: SAME_ROLE_BROWSE
         value: "false"
+      - key: FOUNDER_OPEN
+        sync: false
+      - key: FOUNDER_LIMIT
+        sync: false
+      - key: PADDLE_ENV
+        sync: false
+      - key: PADDLE_CLIENT_TOKEN
+        sync: false
+      - key: PADDLE_API_KEY
+        sync: false
+      - key: PADDLE_PRICE_SOLO_MONTHLY
+        sync: false
+      - key: PADDLE_PRICE_SOLO_YEARLY
+        sync: false
+      - key: PADDLE_PRICE_STUDIO_MONTHLY
+        sync: false
+      - key: PADDLE_PRICE_STUDIO_YEARLY
+        sync: false
+      - key: PADDLE_PRICE_UNLIMITED_MONTHLY
+        sync: false
+      - key: PADDLE_PRICE_UNLIMITED_YEARLY
+        sync: false
+      - key: PADDLE_WEBHOOK_SECRET
+        sync: false
+      - key: PAYMENTS_OPEN
+        sync: false

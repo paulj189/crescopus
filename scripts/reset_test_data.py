@@ -41,6 +41,7 @@ DATA_TABLES = [
 # Linked to accounts: cleared only when the accounts go too.
 # (mc_view_log is left alone: it is append-only by design and has no links to accounts.)
 ACCOUNT_TABLES = [
+    ("billing_accounts", "profile_id"),
     ("ai_usage", "id"), ("premium_interest", "profile_id"), ("account_entitlements", "profile_id"),
     ("profile_verifications", "profile_id"), ("mc_members", "user_id"),
     ("profiles", "id"),

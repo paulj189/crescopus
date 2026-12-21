@@ -182,8 +182,15 @@ _CLEAR_REQUEST = {"pause_requested_by": None, "pause_requested_at": None}
 
 def can_resume(partnership):
     """Whether this paused plan may be resumed now, and why not if it can't.
-    Billing (phase 9) adds the check that the builder has a free slot under their plan limit."""
-    return True, ""
+    The builder needs a free slot under their plan limit (founder plans are always free)."""
+    from app import billing
+    if partnership.get("free_for_life"):
+        return True, ""
+    ok, why = billing.can_start_plan(partnership["developer_id"])
+    if ok:
+        return True, ""
+    me = current_profile() or {}
+    return False, billing.blocked_reason_text(why, me.get("id") == partnership["developer_id"])
 
 
 @partnerships_bp.route("/<partnership_id>/pause", methods=["POST"])

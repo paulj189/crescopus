@@ -194,6 +194,15 @@ def other_apps(supabase, listing):
     return [dict(r, initials=_initials(r["title"]), tint=_tint(r["id"])) for r in rows if r["id"] != listing["id"]]
 
 
+def _is_founder(builder_id):
+    """Founder member badge on a builder's app cards (billing_accounts.founder)."""
+    try:
+        from app import billing
+        return bool(billing.account(builder_id).get("founder"))
+    except Exception:  # noqa: BLE001  (before sql/migration_billing.sql runs)
+        return False
+
+
 def app_card(supabase, listing_id):
     """Everything the app card shows (the app, its builder, badges and other apps), or None."""
     # One round trip: the app, its builder and the builder's badges together.
@@ -208,7 +217,8 @@ def app_card(supabase, listing_id):
     return dict(
         listing=listing, builder=builder,
         builder_initials=_initials(builder.get("full_name")), builder_tint=_tint(builder["id"]),
-        badges=[VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges],
+        badges=(["Founder member"] if _is_founder(builder["id"]) else [])
+        + [VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges],
         id_verified="id" in badges,
         other_apps=other_apps(supabase, listing),
         active_plans=active_plan_counts([listing_id]).get(listing_id, 0),

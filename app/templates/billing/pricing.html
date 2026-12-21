@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Pricing — Crescopus{% endblock %}
+{% block content %}
+<h1>Pricing</h1>
+<p>Listing apps, Grower cards, browsing and connection requests are free. Growers never pay. Builders pay by the number of active CrescoPlans, and we never take a percentage of your revenue.</p>
+{% if founder_open %}
+<p><strong>Founder period:</strong> CrescoPlans started by our first builders during the founder period are free for the life of the plan.</p>
+{% endif %}
+<p>Every builder account starts with a free {{ trial_days }}-day trial when its first CrescoPlan starts. No card needed.</p>
+
+<div class="cx-price-grid">
+  {% for t in tiers %}
+  <section class="cu-edit-panel cx-price-card">
+    <h2>{{ t.name }}</h2>
+    <p>{{ t.limit_text }}</p>
+    {% for p in t.plans %}
+    <p><strong><span {% if p.price_id and paddle.ready %}data-price-for="{{ p.price_id }}" data-period="{{ p.period }}"{% endif %}>{{ p.label }}</span></strong>{% if p.period == "year" %} <span class="cu-muted">(2 months free)</span>{% endif %}</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+<p class="cu-muted cu-small">Paused and ended CrescoPlans don't count. If a trial or subscription ends, or you move to a smaller plan, the newest extra CrescoPlans become read-only for both partners. Nothing is deleted. Payments are handled by Paddle. See our <a href="{{ url_for('legal.refunds') }}">Refund Policy</a>.</p>
+<p><a class="cu-btn cu-btn-primary" href="{{ url_for('settings.index') + '#billing' if session.get('user_id') else url_for('auth.signup') }}">{{ "Choose a plan" if session.get('user_id') else "Sign up free" }}</a></p>
+{% include "billing/_paddle.html" %}
+{% endblock %}
