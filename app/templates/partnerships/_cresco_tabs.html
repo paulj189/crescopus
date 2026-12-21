@@ -7,3 +7,14 @@
   <a href="{{ url_for('partnerships.detail', partnership_id=partnership.id) }}" {% if cresco_tab == "messages" %}aria-current="page"{% endif %}>Messages</a>
 </nav>
 {% include "partnerships/_pause.html" %}
+{% if plan_read_only(partnership) %}
+<div class="cx-read-only-note" role="status">
+  <strong>This CrescoPlan is read-only for now.</strong>
+  {% if nav_profile and nav_profile.id == partnership.developer_id %}
+  Your account is over its plan limit. <a href="{{ url_for('settings.index') }}#billing">Subscribe or upgrade</a>, or end or pause another CrescoPlan, to edit it again.
+  {% else %}
+  Your partner's Crescopus account is over its plan limit.
+  {% endif %}
+  Messages stay open and nothing has been deleted.
+</div>
+{% endif %}

@@ -1,0 +1,74 @@
+{# Billing section on a builder's Account page. #}
+{% set b = billing %}
+<section class="cu-edit-panel cx-billing" id="billing" style="max-width:520px;margin-top:32px;"
+         data-profile="{{ paddle.profile_id }}" data-email="{{ paddle.email }}"
+         data-success="{{ url_for('settings.index', subscribed=1, _external=True) }}#billing"
+         {% if just_subscribed and not b.subscribed %}data-waiting="{{ url_for('billing.status') }}"{% endif %}>
+  <h2 class="cu-section-label">Plan and billing</h2>
+
+  {% if b.founder %}
+  <p><span class="tag tag-founder">Founder member</span>
+    {% if b.founder_open %}Every CrescoPlan you start during the founder period is free for the life of the plan.
+    {% else %}CrescoPlans you started during the founder period stay free for life. New ones count towards your plan below.{% endif %}</p>
+  {% endif %}
+
+  {% if just_subscribed and not b.subscribed %}
+    <p role="status"><strong>Thank you! Payment received.</strong> Switching your plan on, which can take a minute&hellip;</p>
+  {% elif b.state == "new" %}
+    <p>{% if not (b.founder and b.founder_open) %}Your free {{ trial_days }}-day trial starts when your first CrescoPlan starts. No card needed. During the trial you can have up to {{ b.limit }} active CrescoPlans.{% endif %}</p>
+  {% elif b.state == "trial" %}
+    {% if b.trial_paused %}
+    <p><strong>Free trial: extended until our payment system is ready.</strong></p>
+    {% else %}
+    <p><strong>Free trial: {{ b.days_left }} day{{ "" if b.days_left == 1 else "s" }} left.</strong>
+      {% if paddle.open %}Subscribe before it ends to keep your CrescoPlans editable.{% endif %}</p>
+    {% endif %}
+  {% elif b.state == "expired" %}
+    <p><strong>Your free trial has ended.</strong>{% if paddle.open %} Subscribe to keep using your CrescoPlans.{% endif %}</p>
+  {% elif b.state == "past_due" %}
+    <p><strong>Your last payment didn't go through.</strong> Your plan stays on while Paddle retries. Please update your card.</p>
+  {% elif b.state == "ending" %}
+    <p><strong>{{ b.tier_name }} until {{ b.cancel_at.day }} {{ b.cancel_at.strftime("%B %Y") }}.</strong> Your plan is cancelled and won't renew. You can resume it in Manage billing.</p>
+  {% else %}
+    <p><strong>{{ b.tier_name }}</strong>, {{ "yearly" if b.period == "year" else "monthly" }}{% if b.paid_until %}, renews {{ b.paid_until.day }} {{ b.paid_until.strftime("%B %Y") }}{% endif %}.</p>
+  {% endif %}
+
+  <p class="cu-muted cu-small">Active CrescoPlans that count: {{ b.used }}{% if b.limit is not none %} of {{ b.limit }}{% endif %}.
+    Paused, ended{% if b.founder %} and founder{% endif %} CrescoPlans don't count.</p>
+  {% if b.read_only_ids %}
+  <p><strong>{{ b.read_only_ids|length }} CrescoPlan{{ "" if b.read_only_ids|length == 1 else "s" }} {{ "is" if b.read_only_ids|length == 1 else "are" }} read-only</strong>
+    for you and your partner{{ "" if b.read_only_ids|length == 1 else "s" }} until you subscribe, upgrade, or end or pause another CrescoPlan. Messages stay open and nothing is deleted.</p>
+  {% endif %}
+
+  {% if not b.subscribed and not just_subscribed %}
+    {% if paddle.ready and paddle.open %}
+      {% for t in tiers %}
+      <p class="cx-plan-tier"><strong>{{ t.name }}</strong> &middot; {{ t.limit_text }}</p>
+      <div class="cx-plans">
+        {% for p in t.plans %}
+        <button type="button" class="cu-btn {{ 'cu-btn-secondary' if p.period == 'month' else 'cu-btn-primary' }}" data-plan-price="{{ p.price_id }}">
+          Subscribe: <span data-price-for="{{ p.price_id }}" data-period="{{ p.period }}">{{ p.label }}</span>{% if p.period == "year" %} (2 months free){% endif %}</button>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <p class="cu-muted cu-small">Secure checkout by Paddle, who handle payment, tax and receipts. Prices are set in US dollars; you'll see them, and pay, in your local currency. Cancel any time, and get a full refund within {{ refund_days }} days if it's not for you (<a href="{{ url_for('legal.refunds') }}">Refund Policy</a>).</p>
+    {% elif b.state in ("expired", "trial") %}
+      <p class="cu-muted">Our payment system isn't quite ready yet, so you can't subscribe just now. Your free trial carries on in the meantime.</p>
+    {% endif %}
+  {% elif b.has_customer %}
+    {% for w in switches %}
+    <form method="POST" action="{{ url_for('billing.change_plan') }}">
+      <input type="hidden" name="plan" value="{{ w.plan }}">
+      <button type="submit" class="cu-btn {{ 'cu-btn-primary' if w.upgrade else 'cu-btn-secondary' }}"
+              onclick="return confirm('Switch to {{ w.name }}? The difference for the rest of this period is charged or credited now.{% if not w.upgrade %} Extra CrescoPlans become read-only.{% endif %}')">
+        {{ "Upgrade" if w.upgrade else "Switch" }} to {{ w.name }}: <span data-price-for="{{ w.price_id }}" data-period="{{ w.period }}">{{ w.label }}</span>, {{ w.limit_text }}</button>
+    </form>
+    {% endfor %}
+    <form method="POST" action="{{ url_for('billing.manage') }}">
+      <button type="submit" class="cu-btn cu-btn-secondary">{{ "Update card" if b.state == "past_due" else "Manage billing" }}</button>
+    </form>
+    <p class="cu-muted cu-small">Payments are handled by Paddle: change card, see invoices or cancel in Manage billing.</p>
+  {% endif %}
+  <p class="cu-small"><a href="{{ url_for('billing.pricing') }}">See pricing</a></p>
+</section>
+{% include "billing/_paddle.html" %}

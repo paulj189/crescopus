@@ -179,3 +179,18 @@ def notify_message(partnership_id):
     except Exception:  # noqa: BLE001
         log.exception("Attention email (message) failed for %s", partnership_id)
         return False
+
+
+def notify_plan_limit(builder_id, listing_title):
+    """A grower tried to accept the builder's request, but the builder has no free CrescoPlan slot."""
+    try:
+        who = _actor_name()
+        return _send(builder_id, f"{who} wants to start a CrescoPlan, but you're at your limit",
+                     f"{who} tried to accept your connection request about {listing_title or 'your app'}, "
+                     "but your account has no free CrescoPlan slot (or your free trial has ended). "
+                     "Subscribe or upgrade on your Account page, or end or pause another CrescoPlan, "
+                     "and ask them to accept again.",
+                     external_url("settings.index") + "#billing")
+    except Exception:  # noqa: BLE001
+        log.exception("Attention email (plan limit) failed for %s", builder_id)
+        return False

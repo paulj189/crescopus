@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, current_app, render_template, request, redirect, url_for, flash
 from app import attention
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile
@@ -184,6 +184,18 @@ def accept(request_id):
               else "This connection request has already been responded to.", "error")
         return redirect(url_for("dashboard.index"))
 
+    # Builders pay: the builder needs a free CrescoPlan slot (founder, trial or subscription).
+    from app import billing
+    builder_id = listing["developer_id"]
+    ok, why = billing.can_start_plan(builder_id)
+    if not ok:
+        me_builder = profile["id"] == builder_id
+        if not me_builder:
+            from app.attention import notify_plan_limit
+            notify_plan_limit(builder_id, listing.get("title"))
+        flash(billing.blocked_reason_text(why, me_builder), "error")
+        return redirect(url_for("settings.index") + "#billing" if me_builder else url_for("dashboard.index"))
+
     supabase.table("connection_requests").update({"status": "accepted"}).eq("id", request_id).execute()
 
     result = supabase.table("partnerships").insert({
@@ -195,6 +207,10 @@ def accept(request_id):
     }).execute()
 
     partnership_id = result.data[0]["id"]
+    try:
+        billing.plan_started(builder_id, partnership_id)
+    except Exception:  # noqa: BLE001  (never undo a started plan over billing bookkeeping)
+        current_app.logger.exception("Couldn't record billing for new plan %s", partnership_id)
     flash("You're now connected. Start your CrescoPlan together, or say hello in Messages.", "success")
     return redirect(url_for("plans.view", partnership_id=partnership_id))
 

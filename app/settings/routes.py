@@ -35,8 +35,33 @@ def index():
             supabase.table("listings").select("id,title")
             .eq("developer_id", profile["id"]).order("created_at", desc=True).execute().data
         )
+    billing_ctx = None
+    if profile.get("is_developer"):
+        billing_ctx = _billing_context(profile)
     return render_template("settings/index.html", profile=profile, countries=COUNTRIES, my_apps=my_apps,
-                           close_token=_close_token())
+                           close_token=_close_token(), **(billing_ctx or {"billing": None}))
+
+
+def _billing_context(profile):
+    """The builder's plan, trial and subscription for the Billing section."""
+    from app import billing
+    from app.billing.routes import paddle_context, tier_cards
+    try:
+        acct = billing.ensure_founder(profile)
+        b = billing.status(profile["id"], acct=acct)
+    except Exception:  # noqa: BLE001
+        log.exception("Couldn't load billing for %s", profile["id"])
+        return None
+    switches = []
+    if b["subscribed"] and b["state"] == "active" and b["period"]:
+        for t in tier_cards():
+            if t["key"] != b["tier"]:
+                p = next(x for x in t["plans"] if x["period"] == b["period"])
+                if p["price_id"]:
+                    switches.append({**p, "name": t["name"], "limit_text": t["limit_text"],
+                                     "upgrade": list(billing.TIERS).index(t["key"]) > list(billing.TIERS).index(b["tier"])})
+    return {"billing": b, "tiers": tier_cards(), "switches": switches, "paddle": paddle_context(profile),
+            "just_subscribed": request.args.get("subscribed") == "1"}
 
 
 @settings_bp.route("/emails", methods=["POST"])
@@ -78,6 +103,20 @@ def _signed_in_email():
         return ""
 
 
+def _cancel_subscription(profile):
+    """A builder closing their account stops paying straight away. Never raises."""
+    from app import billing
+    from app.billing import paddle
+    try:
+        acct = billing.account(profile["id"])
+        if acct.get("sub_status") in billing.LIVE_STATUSES:
+            ok, err = paddle.cancel_now(acct)
+            if not ok:
+                log.warning("Couldn't cancel Paddle subscription for %s: %s", profile["id"], err)
+    except Exception:  # noqa: BLE001
+        log.exception("Couldn't cancel the subscription of %s", profile["id"])
+
+
 @settings_bp.route("/close", methods=["POST"])
 @login_required
 def close_account():
@@ -97,6 +136,7 @@ def close_account():
         return redirect(url_for("settings.index") + "#close-account")
 
     email = _signed_in_email()
+    _cancel_subscription(profile)
     try:
         get_supabase_admin().rpc("close_account", {"p_profile_id": profile["id"]}).execute()
     except Exception:

@@ -21,3 +21,10 @@ class Config:
     # This app's own address (e.g. https://test.crescopus.com), for links in emails sent
     # outside a web request. Pages use the address they were opened on.
     PUBLIC_URL = os.environ.get("PUBLIC_URL", "").strip().rstrip("/")
+    # Founder period (spec phase 9): while FOUNDER_OPEN is on, the first FOUNDER_LIMIT builders
+    # are flagged as founders, and CrescoPlans they start meanwhile are free for life.
+    FOUNDER_OPEN = os.environ.get("FOUNDER_OPEN", "true").strip().lower() in ("1", "true", "yes", "on")
+    FOUNDER_LIMIT = int(os.environ.get("FOUNDER_LIMIT", "50") or 50)
+    # Set PAYMENTS_OPEN=0 until Paddle can take payments (e.g. while the live account awaits
+    # approval): pages say subscribing isn't ready yet, and trials that end meanwhile carry on.
+    PAYMENTS_OPEN = os.environ.get("PAYMENTS_OPEN", "1").strip().lower() not in ("0", "false", "no", "off")

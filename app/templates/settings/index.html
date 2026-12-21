@@ -56,6 +56,8 @@
   </form>
 </section>
 
+{% if billing %}{% include "billing/_account.html" %}{% endif %}
+
 <section class="cx-logout">
   <a class="cu-btn cu-btn-secondary" href="{{ url_for('auth.logout') }}">Log out</a>
 </section>

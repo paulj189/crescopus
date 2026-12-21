@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, flash
+from flask import Blueprint, current_app, render_template, redirect, url_for, flash
 from app.extensions import get_supabase
 from app.utils import (
     login_required,
@@ -21,6 +21,14 @@ def index():
     if not profile:
         flash("We couldn't find your account profile. Please try signing up again or contact support.", "error")
         return redirect(url_for("auth.logout"))
+
+    # Founder period: the first FOUNDER_LIMIT builders are flagged as founders.
+    if profile.get("is_developer"):
+        from app import billing
+        try:
+            billing.ensure_founder(profile)
+        except Exception:  # noqa: BLE001  (never block Home over billing bookkeeping)
+            current_app.logger.exception("Couldn't check founder status for %s", profile["id"])
 
     supabase = get_supabase()
     plans = plan_summaries(supabase, profile)
