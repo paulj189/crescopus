@@ -5,7 +5,7 @@
 
 {% if beta and not request.cookies.get("cx-dismissed-beta-banner") %}
 <div class="cx-beta-banner" role="region" aria-label="Public beta" data-dismiss-key="beta-banner">
-  <p><strong>Crescopus is in public beta.</strong> {% if founder_open %}CrescoPlans started by our first builders are free for life{% else %}Every builder gets a {{ trial_days }}-day free trial{% endif %}, and we'd love your feedback.</p>
+  <p><strong>Welcome to the Crescopus beta.</strong> List your app or join as a grower for free, and help us shape what comes next.</p>
   <button type="button" class="cx-dismiss" aria-label="Dismiss" hidden>&times;</button>
 </div>
 {% endif %}
@@ -157,14 +157,15 @@
 
 <section id="pricing">
   <div class="section-head">
-    <div class="kicker">Where this is headed</div>
-    <h2>Free now. Free for you, later too.</h2>
-    <p>Crescopus doesn't charge anything today — no fee on listings, matching, or the revenue you split with a partner. That won't be true forever: once there's real traction on both sides, we'll introduce a fee on partnerships started from that point on.</p>
+    <div class="kicker">Pricing</div>
+    <h2>Free to join. Simple as you grow.</h2>
+    <p>Listing an app, making a grower card, browsing and sending requests are free for everyone. When you find the right partner, your shared CrescoPlan is where the work begins.</p>
   </div>
   <div class="promise-box">
-    <p>Join before that happens, and it never applies to you. <strong>Any partnership started while Crescopus is free stays free for its lifetime</strong> — that's not an introductory offer, it's permanent.</p>
+    <p><strong>Growers never pay.</strong> Builders cover the CrescoPlan for both of you, with a {{ trial_days }}-day free trial and no card needed. After that, it's a simple subscription, and we never take a percentage of what you earn together.</p>
   </div>
-  <div class="founder-note">The earliest developers and growers also carry a founding member mark on their profile, permanently.</div>
+  {% if founder_open %}<div class="founder-note">Founder period: CrescoPlans our first builders start now are free for life, and their app cards carry a Founder member badge.</div>{% endif %}
+  <p><a href="{{ url_for('billing.pricing') }}">See pricing →</a></p>
 </section>
 
 <section id="get-started">

@@ -324,3 +324,13 @@ def test_signature_check():
     assert paddle.verify_signature(raw, f"ts={ts};h1={good}", "s")
     assert not paddle.verify_signature(raw, f"ts={ts - 1000};h1={good}", "s")
     assert not paddle.verify_signature(raw, f"ts={ts};h1={good}", "other")
+
+
+@pytest.mark.parametrize("founder_open", [True, False])
+def test_landing_pricing_section_matches_billing(app, client, founder_open):
+    app.config["FOUNDER_OPEN"] = founder_open
+    html = client.get("/").get_data(as_text=True)
+    section = html[html.index('<section id="pricing">'):].split("</section>")[0]
+    assert "Growers never pay." in section and "30-day free trial" in section and 'href="/pricing"' in section
+    assert ("free for life" in section) is founder_open
+    assert "Free now" not in html and "doesn't charge anything" not in html
