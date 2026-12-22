@@ -66,9 +66,8 @@ def create_app():
 
     @app.context_processor
     def _beta():
-        from app import billing
         return {"beta": app.config["BETA"], "beta_offer": app.config["BETA_OFFER"],
-                "feedback_email": app.config["FEEDBACK_EMAIL"], "founder_open": billing.founder_open()}
+                "feedback_email": app.config["FEEDBACK_EMAIL"]}
 
     @app.context_processor
     def inject_nav_context():
