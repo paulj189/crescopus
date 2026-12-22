@@ -4,6 +4,8 @@ Paddle subscriptions (spec phases 9 and 10). Builders pay; growers never do.
 - Founder: while FOUNDER_OPEN is on, the first FOUNDER_LIMIT builders are flagged as
   founders. CrescoPlans a founder starts during the founder period are free for life
   (partnerships.free_for_life): they never count towards a limit or become read-only.
+- Grower founders: the first FOUNDER_LIMIT growers with a filled-in card, counted separately
+  from builders. Only a badge (billing_accounts.grower_founder); it never affects plans.
 - Trial: 30 days, no card. It starts when the builder's first paid-for CrescoPlan starts,
   and allows TRIAL_LIMIT active plans. While PAYMENTS_OPEN=0 an ended trial carries on.
 - Subscription: Solo, Studio or Unlimited, by number of active CrescoPlans.
@@ -149,6 +151,20 @@ def ensure_founder(profile):
     if founder_count() >= int(_cfg("FOUNDER_LIMIT", 50)):
         return acct
     return _save(profile["id"], {"founder": True, "founder_at": _now().isoformat()})
+
+
+def ensure_grower_founder(profile):
+    """Give a grower the Founder member badge while the founder period is open and has room.
+    Every grower has a card from sign-up, so it has to say something about them to count."""
+    if not profile or not profile.get("is_grower") or profile.get("grower_withdrawn_at") or not founder_open():
+        return
+    if not (profile.get("bio") or profile.get("pitch_html")):
+        return
+    if account(profile["id"]).get("grower_founder"):
+        return
+    rows = _db().table("billing_accounts").select("profile_id").eq("grower_founder", True).execute().data
+    if len(rows or []) < int(_cfg("FOUNDER_LIMIT", 50)):
+        _save(profile["id"], {"grower_founder": True, "grower_founder_at": _now().isoformat()})
 
 
 # ---- Plans and limits ----

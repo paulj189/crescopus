@@ -22,11 +22,11 @@ def index():
         flash("We couldn't find your account profile. Please try signing up again or contact support.", "error")
         return redirect(url_for("auth.logout"))
 
-    # Founder period: the first FOUNDER_LIMIT builders are flagged as founders.
-    if profile.get("is_developer"):
-        from app import billing
+    # Founder period: the first FOUNDER_LIMIT builders, and separately growers, are founders.
+    from app import billing
+    for ensure in (billing.ensure_founder, billing.ensure_grower_founder):
         try:
-            billing.ensure_founder(profile)
+            ensure(profile)
         except Exception:  # noqa: BLE001  (never block Home over billing bookkeeping)
             current_app.logger.exception("Couldn't check founder status for %s", profile["id"])
 
