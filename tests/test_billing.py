@@ -179,11 +179,53 @@ def test_founder_cap(client, people, app):
     assert not [a for a in people.rows("billing_accounts") if a["profile_id"] == BUILDER and a.get("founder")]
 
 
-def test_growers_are_never_founders(client, people, app):
-    app.config["FOUNDER_OPEN"] = True
+def _grower_badges(app, db):
+    from app.browse.routes import grower_card
+    with app.test_request_context():
+        return grower_card(db, GROWER)["badges"]
+
+
+def test_grower_gets_founder_badge_on_saving_card(client, people, app):
+    # A full set of builder founders doesn't use up the growers' places.
+    app.config.update(FOUNDER_OPEN=True, FOUNDER_LIMIT=1)
+    _acct(people, founder=True)
     sign_in(client, GROWER)
     client.get("/dashboard/")
-    assert people.rows("billing_accounts") == []
+    assert _grower_badges(app, people) == []           # the blank card from sign-up doesn't count
+    client.post("/browse/card/edit", data={"full_name": "Gus Grower", "bio": "I grow apps"})
+    assert _grower_badges(app, people) == ["Founder member"]
+    assert "Founder member" in client.get(f"/browse/grower/{GROWER}").get_data(as_text=True)
+    row = next(a for a in people.rows("billing_accounts") if a["profile_id"] == GROWER)
+    assert row["grower_founder"] is True and not row.get("founder")
+    # The badge stays after the founder period closes.
+    app.config["FOUNDER_OPEN"] = False
+    assert _grower_badges(app, people) == ["Founder member"]
+
+
+def test_grower_with_a_card_already_gets_badge_on_home(client, people, app):
+    app.config["FOUNDER_OPEN"] = True
+    people.rows("profiles")[1]["bio"] = "I grow apps"
+    sign_in(client, GROWER)
+    client.get("/dashboard/")
+    assert _grower_badges(app, people) == ["Founder member"]
+
+
+@pytest.mark.parametrize("founder_open,taken", [(False, 0), (True, 1)])
+def test_no_grower_badge_when_closed_or_full(client, people, app, founder_open, taken):
+    app.config.update(FOUNDER_OPEN=founder_open, FOUNDER_LIMIT=1)
+    for _ in range(taken):
+        people.rows("billing_accounts").append({"profile_id": str(uuid.uuid4()), "grower_founder": True})
+    sign_in(client, GROWER)
+    client.post("/browse/card/edit", data={"full_name": "Gus Grower", "bio": "I grow apps"})
+    client.get("/dashboard/")
+    assert _grower_badges(app, people) == []
+
+
+def test_id_verified_tick_is_not_on_the_founder_badge(people, app):
+    people.rows("profiles")[1]["profile_verifications"] = [{"kind": "id"}]
+    people.rows("billing_accounts").append({"profile_id": GROWER, "grower_founder": True})
+    badges = _grower_badges(app, people)
+    assert len(badges) == 2 and badges[-1] == "Founder member"
 
 
 # ---- Account page and pricing ---------------------------------------------------
@@ -333,4 +375,5 @@ def test_landing_pricing_section_matches_billing(app, client, founder_open):
     section = html[html.index('<section id="pricing">'):].split("</section>")[0]
     assert "Growers never pay." in section and "30-day free trial" in section and 'href="/pricing"' in section
     assert ("free for life" in section) is founder_open
+    assert ("first growers and builders carry a Founder member badge" in section) is founder_open
     assert "Free now" not in html and "doesn't charge anything" not in html

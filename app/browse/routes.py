@@ -194,13 +194,14 @@ def other_apps(supabase, listing):
     return [dict(r, initials=_initials(r["title"]), tint=_tint(r["id"])) for r in rows if r["id"] != listing["id"]]
 
 
-def _is_founder(builder_id):
-    """Founder member badge on a builder's app cards (billing_accounts.founder)."""
+def _founder_badge(profile_id, column):
+    """["Founder member"] for founders, else []. column is "founder" on a builder's app cards
+    and "grower_founder" on a grower's card (both on billing_accounts)."""
     try:
         from app import billing
-        return bool(billing.account(builder_id).get("founder"))
+        return ["Founder member"] if billing.account(profile_id).get(column) else []
     except Exception:  # noqa: BLE001  (before sql/migration_billing.sql runs)
-        return False
+        return []
 
 
 def app_card(supabase, listing_id):
@@ -217,8 +218,9 @@ def app_card(supabase, listing_id):
     return dict(
         listing=listing, builder=builder,
         builder_initials=_initials(builder.get("full_name")), builder_tint=_tint(builder["id"]),
-        badges=(["Founder member"] if _is_founder(builder["id"]) else [])
-        + [VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges],
+        # Founder goes last: the popups put the ID-verified tick on the first badge.
+        badges=[VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges]
+        + _founder_badge(builder["id"], "founder"),
         id_verified="id" in badges,
         other_apps=other_apps(supabase, listing),
         active_plans=active_plan_counts([listing_id]).get(listing_id, 0),
@@ -236,7 +238,8 @@ def grower_card(supabase, grower_id):
     return dict(
         grower=grower,
         initials=_initials(grower.get("full_name")), tint=_tint(grower_id),
-        badges=[VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges],
+        badges=[VERIFICATION_LABELS[k] for k in VERIFICATION_LABELS if k in badges]
+        + _founder_badge(grower_id, "grower_founder"),
         id_verified="id" in badges,
     )
 
@@ -400,7 +403,7 @@ def edit_my_card():
         if not name:
             flash("Please add your name.", "error")
             return redirect(url_for("browse.edit_my_card"))
-        get_supabase().table("profiles").update({
+        card = {
             "full_name": name[:120],
             "bio": (request.form.get("bio") or "").strip()[:200] or None,
             "pitch_html": clean_pitch_html(request.form.get("pitch_html")),
@@ -409,7 +412,13 @@ def edit_my_card():
             "offers_html": clean_list_html(request.form.get("offers_html")),
             "needs_tags": tags_from_form(request.form, "needs_tags", tags.all_slugs("support")),
             "offers_tags": tags_from_form(request.form, "offers_tags", tags.all_slugs("growth")),
-        }).eq("id", profile["id"]).execute()
+        }
+        get_supabase().table("profiles").update(card).eq("id", profile["id"]).execute()
+        try:
+            from app import billing
+            billing.ensure_grower_founder({**profile, **card})
+        except Exception:  # noqa: BLE001  (the card is saved; the badge can wait for Home)
+            current_app.logger.exception("Couldn't check founder status for %s", profile["id"])
         flash("Card saved.", "success")
         return redirect(url_for("browse.edit_my_card"))
 

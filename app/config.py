@@ -28,7 +28,8 @@ class Config:
     BETA_OFFER = os.environ.get("BETA_OFFER", "").strip()
     FEEDBACK_EMAIL = os.environ.get("FEEDBACK_EMAIL", "").strip() or "info@crescodigo.com"
     # Founder period (spec phase 9): while FOUNDER_OPEN is on, the first FOUNDER_LIMIT builders
-    # are flagged as founders, and CrescoPlans they start meanwhile are free for life.
+    # are flagged as founders, and CrescoPlans they start meanwhile are free for life. The first
+    # FOUNDER_LIMIT growers with a filled-in card, counted separately, get the badge only.
     FOUNDER_OPEN = os.environ.get("FOUNDER_OPEN", "true").strip().lower() in ("1", "true", "yes", "on")
     FOUNDER_LIMIT = int(os.environ.get("FOUNDER_LIMIT", "50") or 50)
     # Set PAYMENTS_OPEN=0 until Paddle can take payments (e.g. while the live account awaits
