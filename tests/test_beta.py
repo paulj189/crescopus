@@ -10,7 +10,7 @@ def _page(client, path="/"):
 
 def test_visitor_sees_badge_banner_and_feedback_link(client):
     html = _page(client)
-    assert 'class="cx-beta"' in html and "Welcome to the Crescopus beta" in html
+    assert 'class="cx-beta"' in html and "Crescopus is in public beta" in html
     assert 'data-dismiss-key="beta-banner">' in html  # shown without JavaScript
     assert "mailto:info@crescodigo.com?subject=Crescopus%20beta%20feedback" in html
 
@@ -20,8 +20,8 @@ def test_banner_is_a_short_welcome_without_pricing(app, client, founder_open):
     app.config["FOUNDER_OPEN"] = founder_open
     html = _page(client)
     banner = html[html.index('class="cx-beta-banner"'):].split("</div>")[0]
-    assert "<strong>Welcome to the Crescopus beta.</strong> List your app or join as a grower for free, " \
-           "and help us shape what comes next.</p>" in banner
+    assert "<strong>Crescopus is in public beta.</strong> Builders, list your apps. Growers, list your skills. " \
+           "Always free to list, so you can find the right partner and grow revenue together.</p>" in banner
     assert "trial" not in banner
 
 
@@ -39,7 +39,7 @@ def test_dismissed_banner_stays_closed_but_offer_stays(app, client):
     app.config["BETA_OFFER"] = "Founders keep it free."
     client.set_cookie("cx-dismissed-beta-banner", "1")
     html = _page(client)
-    assert "Welcome to the Crescopus beta" not in html and "Founders keep it free." in html
+    assert "Crescopus is in public beta" not in html and "Founders keep it free." in html
     assert "Founders keep it free." in _page(client, "/pricing")
 
 
