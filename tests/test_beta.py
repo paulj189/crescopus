@@ -17,10 +17,12 @@ def test_visitor_sees_badge_banner_and_feedback_link(client):
 
 def test_banner_follows_founder_period(app, client):
     app.config["FOUNDER_OPEN"] = True
-    assert "free for life, and" in _page(client)
+    html = _page(client)
+    assert "free for life, and" in html and "Apps and growers can always list for free." in html
     app.config["FOUNDER_OPEN"] = False
     html = _page(client)
-    assert "free for life, and" not in html and "30-day free trial" in html
+    assert "free for life, and" not in html and "30-day free trial of CrescoPlans" in html
+    assert "Apps and growers can always list for free." in html
 
 
 @pytest.mark.parametrize("who,role", [(BUILDER, "builder"), (GROWER, "grower")])
