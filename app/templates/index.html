@@ -5,7 +5,7 @@
 
 {% if beta and not request.cookies.get("cx-dismissed-beta-banner") %}
 <div class="cx-beta-banner" role="region" aria-label="Public beta" data-dismiss-key="beta-banner">
-  <p><strong>Crescopus is in public beta.</strong> Apps and growers can always list for free. {% if founder_open %}CrescoPlans started by our first builders are free for life{% else %}Builders also get a {{ trial_days }}-day free trial of CrescoPlans{% endif %}, and we'd love your feedback.</p>
+  <p><strong>Crescopus is in public beta.</strong> It's always free for growers, and free for builders to list their apps. Builders only pay for CrescoPlans, {% if founder_open %}and the ones our first builders start now are free for life{% else %}after a {{ trial_days }}-day free trial{% endif %}. We'd love your feedback.</p>
   <button type="button" class="cx-dismiss" aria-label="Dismiss" hidden>&times;</button>
 </div>
 {% endif %}
