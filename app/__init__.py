@@ -62,7 +62,8 @@ def create_app():
         if session.get("user_id"):
             from flask import redirect, url_for
             return redirect(url_for("dashboard.index"))
-        return render_template("index.html")
+        from app import billing
+        return render_template("index.html", founder_open=billing.founder_open())
 
     @app.context_processor
     def _beta():
