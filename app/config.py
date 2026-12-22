@@ -21,6 +21,12 @@ class Config:
     # This app's own address (e.g. https://test.crescopus.com), for links in emails sent
     # outside a web request. Pages use the address they were opened on.
     PUBLIC_URL = os.environ.get("PUBLIC_URL", "").strip().rstrip("/")
+    # Public beta: "Beta" badge, landing-page banner, welcome note on Home and "Send feedback"
+    # links. Set BETA=0 at launch to remove them all. BETA_OFFER adds a highlighted line to the
+    # landing and pricing pages.
+    BETA = os.environ.get("BETA", "1").strip().lower() not in ("0", "false", "no", "off")
+    BETA_OFFER = os.environ.get("BETA_OFFER", "").strip()
+    FEEDBACK_EMAIL = os.environ.get("FEEDBACK_EMAIL", "").strip() or "info@crescodigo.com"
     # Founder period (spec phase 9): while FOUNDER_OPEN is on, the first FOUNDER_LIMIT builders
     # are flagged as founders, and CrescoPlans they start meanwhile are free for life.
     FOUNDER_OPEN = os.environ.get("FOUNDER_OPEN", "true").strip().lower() in ("1", "true", "yes", "on")

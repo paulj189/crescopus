@@ -25,6 +25,16 @@
 </section>
 {% endif %}
 
+{# ---------- Beta welcome note ---------- #}
+{% if beta and not request.cookies.get("cx-dismissed-beta-welcome") %}
+<section class="cx-beta-welcome" aria-label="Welcome to the beta" data-dismiss-key="beta-welcome">
+  <button type="button" class="cx-dismiss" aria-label="Dismiss" hidden>&times;</button>
+  <h2>Welcome to the Crescopus beta</h2>
+  <p>Thanks for trying Crescopus early. It's ready to use, but we're still polishing, so a few things may change as we go.</p>
+  <p>Spotted a problem or have an idea? Email <a href="mailto:{{ feedback_email }}?subject=Crescopus%20beta%20feedback">{{ feedback_email }}</a>. We read every message.</p>
+</section>
+{% endif %}
+
 {# ---------- Needs your attention ---------- #}
 <section class="cu-dash-section">
   <h2 class="cu-plan-h">Needs your attention{% if attention %} <span class="cu-pill cu-pill-you">{{ attention }}</span>{% endif %}</h2>

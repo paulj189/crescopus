@@ -3,6 +3,12 @@
 {% block content %}
 <div class="landing">
 
+{% if beta and not request.cookies.get("cx-dismissed-beta-banner") %}
+<div class="cx-beta-banner" role="region" aria-label="Public beta" data-dismiss-key="beta-banner">
+  <p><strong>Crescopus is in public beta.</strong> {% if founder_open %}CrescoPlans started by our first builders are free for life{% else %}Every builder gets a {{ trial_days }}-day free trial{% endif %}, and we'd love your feedback.</p>
+  <button type="button" class="cx-dismiss" aria-label="Dismiss" hidden>&times;</button>
+</div>
+{% endif %}
 <header class="hero">
   <div class="hero-grid">
     <div>
@@ -14,6 +20,7 @@
         <a href="{{ url_for('auth.login') }}" class="btn-secondary">Log in →</a>
         <a href="#" onclick="crescoModal.open('modal-how');return false;">How it works →</a>
       </div>
+      {% if beta and beta_offer %}<p class="cx-beta-offer">{{ beta_offer }}</p>{% endif %}
       <a class="watch" href="{{ url_for('static', filename='video/crescopus-tour.mp4') }}" data-tour>
         <span class="watch-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
         <span><strong>Watch the 1-minute tour</strong><small>See how it works</small></span></a>

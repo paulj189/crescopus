@@ -83,10 +83,11 @@
   <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Duration</th><th>Essential?</th></tr></thead>
   <tbody>
     <tr><td>session</td><td>Cookie (crescopus.com only)</td><td>Keeps you signed in, and completes Google, LinkedIn or GitHub sign-in securely</td><td>Until you close your browser or log out</td><td>Yes</td></tr>
+    {% if beta %}<tr><td>cx-dismissed-beta-banner, cx-dismissed-beta-welcome</td><td>Cookie (crescopus.com only)</td><td>Remembers that you closed a beta note, so we don't show it again. Set only when you close one</td><td>1 year</td><td>No</td></tr>{% endif %}
   </tbody>
 </table>
 </div>
-<p>Essential items are needed for the Service to work. We do not use analytics, advertising or other non-essential cookies, so there is nothing to opt in to. Once payments are open, Paddle's checkout may use its own cookies or storage to process your payment securely; see Paddle's privacy and cookie notices.</p>
+<p>Essential items are needed for the Service to work. {% if beta %}The beta note cookies only remember your choice to close a note. {% endif %}We do not use analytics{% if beta %} or advertising cookies{% else %}, advertising or other non-essential cookies{% endif %}, so there is nothing to opt in to. Once payments are open, Paddle's checkout may use its own cookies or storage to process your payment securely; see Paddle's privacy and cookie notices.</p>
 
 <h2>11. Security</h2>
 <p>We use appropriate technical and organisational measures to protect your data, including encryption in transit and access controls. No online service is completely secure, so please use a strong, unique password.</p>
