@@ -32,6 +32,12 @@ services:
         sync: false
       - key: SAME_ROLE_BROWSE
         value: "false"
+      - key: BETA
+        value: "1"
+      - key: BETA_OFFER
+        sync: false
+      - key: FEEDBACK_EMAIL
+        sync: false
       - key: FOUNDER_OPEN
         sync: false
       - key: FOUNDER_LIMIT

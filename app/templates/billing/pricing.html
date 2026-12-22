@@ -2,6 +2,7 @@
 {% block title %}Pricing — Crescopus{% endblock %}
 {% block content %}
 <h1>Pricing</h1>
+{% if beta and beta_offer %}<p class="cx-beta-offer">{{ beta_offer }}</p>{% endif %}
 <p>Listing apps, Grower cards, browsing and connection requests are free. Growers never pay. Builders pay by the number of active CrescoPlans, and we never take a percentage of your revenue.</p>
 {% if founder_open %}
 <p><strong>Founder period:</strong> CrescoPlans started by our first builders during the founder period are free for the life of the plan.</p>

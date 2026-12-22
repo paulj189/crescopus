@@ -65,6 +65,12 @@ def create_app():
         return render_template("index.html")
 
     @app.context_processor
+    def _beta():
+        from app import billing
+        return {"beta": app.config["BETA"], "beta_offer": app.config["BETA_OFFER"],
+                "feedback_email": app.config["FEEDBACK_EMAIL"], "founder_open": billing.founder_open()}
+
+    @app.context_processor
     def inject_nav_context():
         from flask import request
         from app.utils import (

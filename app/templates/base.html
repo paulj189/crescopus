@@ -109,6 +109,7 @@
       </g>
     </svg>
     <span class="brand-mark">Crescopus</span>
+    {% if beta %}<span class="cx-beta">Beta</span>{% endif %}
   </a>
   {% if nav_profile %}
   {% set is_builder = nav_profile.is_developer %}
@@ -206,6 +207,8 @@
       <a href="{{ url_for('legal.refunds') }}" class="footer-link">Refunds</a>
       <span class="footer-sep">&middot;</span>
       <a href="{{ url_for('billing.pricing') }}" class="footer-link">Pricing</a>
+      {% if beta %}<span class="footer-sep">&middot;</span>
+      <a href="mailto:{{ feedback_email }}?subject=Crescopus%20beta%20feedback" class="footer-link">Send feedback</a>{% endif %}
     </div>
     <div class="domains">
       <a href="https://crescopus.com">crescopus.com</a>
@@ -328,6 +331,21 @@
   document.addEventListener('DOMContentLoaded', sizeSeascape);
   window.addEventListener('load', () => setTimeout(sizeSeascape, 400));
 </script>
+{% if beta %}
+<script>
+  // Beta notes show by default (the server leaves them out once dismissed). Closing one sets
+  // a cookie for a year, so it stays closed in this browser.
+  document.querySelectorAll('[data-dismiss-key]').forEach(function(box){
+    const button = box.querySelector('.cx-dismiss');
+    button.hidden = false;
+    button.addEventListener('click', function(){
+      document.cookie = 'cx-dismissed-' + box.dataset.dismissKey + '=1; max-age=31536000; path=/; SameSite=Lax';
+      box.remove();
+      sizeSeascape();
+    });
+  });
+</script>
+{% endif %}
 {# Help: Crescontent's help popup. Settings and topics are managed in Crescontent; the server and
    site come from CRESCONTENT_URL and CRESCONTENT_SITE_ID (one per Render service). #}
 {% if config.CRESCONTENT_SITE_ID %}<script src="{{ config.CRESCONTENT_URL }}/{{ config.CRESCONTENT_SITE_ID }}/popup.js" async></script>{% endif %}
