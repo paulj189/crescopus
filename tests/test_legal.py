@@ -74,6 +74,16 @@ def test_finish_page_links_to_the_legal_pages(client, db):
     assert 'href="/terms"' in page and 'href="/privacy"' in page
 
 
+@pytest.mark.parametrize("path", [*PAGES, "/pricing"])
+def test_public_pages_open_before_setup_is_finished(client, db, path):
+    from tests.conftest import add_profile, sign_in
+    sign_in(client, add_profile(db))            # signed in socially, not yet Builder or Grower
+    footer = client.get("/auth/finish").get_data(as_text=True).split('class="app-footer"')[1]
+    assert f'href="{path}"' in footer
+    assert client.get(path).status_code == 200
+    assert client.get("/dashboard/").headers["Location"].endswith("/auth/finish")   # the app itself still waits
+
+
 def test_closing_an_account_keeps_the_partners_records(client):
     """Privacy promises the partner keeps shared CrescoPlans; sql/migration_close_account.sql does it."""
     import pathlib

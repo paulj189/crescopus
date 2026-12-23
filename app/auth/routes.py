@@ -430,6 +430,11 @@ def finish():
                            social=social, can_use_photo=can_use_photo)
 
 
+# Public pages the finish page links to (footer and "By continuing you agree"),
+# so people can read them before they finish.
+OPEN_BEFORE_FINISH = ("static", "favicon", "legal.terms", "legal.privacy", "legal.refunds", "billing.pricing")
+
+
 @auth_bp.before_app_request
 def _require_finished_profile():
     """Someone who signed in socially but hasn't picked Builder or Grower is sent
@@ -437,7 +442,7 @@ def _require_finished_profile():
     if "user_id" not in session:
         return None
     endpoint = request.endpoint or ""
-    if endpoint.startswith("auth.") or endpoint in ("static", "favicon") or not endpoint:
+    if endpoint.startswith("auth.") or endpoint in OPEN_BEFORE_FINISH or not endpoint:
         return None
     from app.utils import current_profile
     profile = current_profile()
