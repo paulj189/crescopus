@@ -178,6 +178,10 @@ a.card:hover{background:var(--panel-2);}
 h1 em{font-style:italic;color:var(--brass-ink);font-weight:500;}
 .hero .lede{font-size:19px;margin-bottom:30px;}
 .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;}
+/* The four kinds of Opus, under the landing page headline. */
+.opus-types{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 28px;color:var(--muted);}
+.opus-types ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none;}
+.opus-types li{margin:0;padding:4px 14px;border-radius:999px;background:var(--cu-offers-box,#F3E8D6);color:var(--brass-ink);font-weight:600;}
 
 .mascot-arm{fill:none;stroke-width:26;stroke-linecap:round;stroke-dasharray:500;stroke-dashoffset:500;animation:draw 1.4s ease-out forwards;}
 .mascot-accent{opacity:0;transform-origin:center;animation:bloom 0.5s ease-out forwards;}

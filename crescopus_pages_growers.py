@@ -1,12 +1,12 @@
-"""Crescopus content library: grower topics, version 1 drafts.
+"""Crescopus content library: grower topics, version 2 drafts.
+
+Rewritten December 2026 for "List your Opus" (apps, products, services and businesses) and
+checked against how Crescopus works today.
 
 Written from a neutral point of view ("the grower", "the builder"), to sit alongside the
 builder pages. Load them as drafts with:
 
     python load_pages.py <your-user-id> --growers
-
-Anything still to check is marked <strong>[CONFIRM: ...]</strong>. A page cannot be submitted
-for review until its markers are removed.
 """
 
 PAGES = [
@@ -14,153 +14,158 @@ PAGES = [
         "key": "grower-role",
         "title": "What does a grower do on Crescopus?",
         "tags": ["start", "growers", "roles", "overview"],
-        "summary": "A grower helps an app find users and earn more, in return for a share of what that growth brings in. The builder keeps ownership of the app.",
+        "summary": "A grower helps an Opus (an app, product, service or small business) find customers and earn more, usually for a share of what they help create. The builder keeps ownership.",
         "disclaimer": None,
         "body": '''
-<p>A grower is a person or small team with the skills to grow an app: marketing, promotion, pricing, partnerships, distribution or monetisation. Many good apps stall because the builder doesn't have the time or experience for this side of things. That is where a grower comes in.</p>
+<p>A grower knows how to find an audience: marketing, social media, sales, partnerships, PR or distribution. Plenty of good work stalls because the person who built it doesn't have the time or experience for this. That is where a grower comes in.</p>
 <h3>What a grower brings</h3>
 <ul>
-<li>Skills and effort to grow the app's audience and income</li>
+<li>Skills and effort to grow the audience and income</li>
 <li>A plan, agreed with the builder in a CrescoPlan</li>
 <li>A record of the time and costs they put in, kept in the CrescoLedger</li>
 </ul>
 <h3>What the grower gets</h3>
-<p>The grower and the builder agree between themselves how the grower is rewarded, usually as a share of the revenue the app earns. Crescopus helps them plan and keep a shared record, but the arrangement itself is directly between the two of them.</p>
-<h3>What the grower does not get</h3>
-<p>The grower does not take ownership of the app. The builder stays in charge of it.</p>
+<p>The grower and the builder agree the reward between themselves, usually a share of the revenue. Crescopus gives them a clear way to set the terms and keep a shared record.</p>
+<h3>Who owns the Opus</h3>
+<p>The builder does, and stays in charge of it. The two of them can agree that the grower gets first refusal if it is ever sold.</p>
 ''',
     },
     {
         "key": "grower-getting-started",
         "title": "How does a grower get started?",
         "tags": ["start", "growers", "getting-started", "steps", "signup"],
-        "summary": "Sign up as a grower, make a free grower card, then use Find to look for apps that fit.",
+        "summary": "Sign up as a grower, fill in your free grower card, then browse for an Opus that fits.",
         "disclaimer": None,
         "body": '''
 <ol>
-<li><strong>Sign up as a grower.</strong> Each account is either a builder or a grower. Signing in with Google, LinkedIn or GitHub works too; the grower then chooses the grower role once.</li>
-<li><strong>Make a grower card.</strong> The card tells builders who the grower is, what they offer and what they are looking for. See "What should a grower put on their card?"</li>
-<li><strong>Look for apps.</strong> Find shows the apps that builders have listed. Each card opens to show more detail.</li>
-<li><strong>Reach out.</strong> When an app looks like a good fit, the grower sends the builder a short introduction.</li>
-<li><strong>Plan together.</strong> If the builder accepts, the two of them get a shared space in My Crescos with messages, a CrescoPlan and a CrescoLedger.</li>
+<li><strong>Sign up as a grower.</strong> Each account is either a builder or a grower. You can also sign in with Google, LinkedIn or GitHub, then choose the grower role once.</li>
+<li><strong>Fill in your card.</strong> It tells builders who you are, what you offer and what you're looking for. See "What should a grower put on their card?"</li>
+<li><strong>Browse.</strong> See the apps, products, services and businesses that builders have listed.</li>
+<li><strong>Reach out.</strong> When something looks like a good fit, send the builder a short intro.</li>
+<li><strong>Plan together.</strong> If the builder accepts, a CrescoPlan opens for the two of you, with goals, revenue terms, a ledger and messages.</li>
 </ol>
-<p>Builders can also find growers and reach out to them first, so a good card matters.</p>
+<p>Builders can also find growers and reach out first, so a good card matters.</p>
 ''',
     },
     {
         "key": "grower-card",
         "title": "What should a grower put on their card?",
         "tags": ["growers", "card", "profile", "pitch"],
-        "summary": "A short tagline, a clear description of the skills on offer, what kind of apps the grower wants to work with, and any track record that shows results.",
+        "summary": "A short summary, a clear description of the skills on offer, the kind of Opus you want to work with, and any results you can show.",
         "disclaimer": None,
         "body": '''
-<p>The grower card is what builders see first, so it is worth making clear and specific.</p>
+<p>Your card is what builders see first, so make it clear and specific.</p>
 <h3>What to include</h3>
 <ul>
-<li><strong>Tagline:</strong> one line that sums up what the grower does, for example "App Store optimisation and paid acquisition for games".</li>
-<li><strong>About:</strong> who the grower is and how they work.</li>
-<li><strong>Offers:</strong> the skills and help they can bring, such as marketing, pricing, partnerships, content or analytics.</li>
-<li><strong>Needs:</strong> what they are looking for in an app or a builder, such as a category, a platform or a stage of growth.</li>
-<li><strong>Results:</strong> examples of apps or products they have grown, with figures where they can share them.</li>
+<li><strong>Card summary:</strong> one or two lines on what you do, for example "Local marketing and social media for food businesses".</li>
+<li><strong>About:</strong> who you are, how you work, and examples of what you've grown.</li>
+<li><strong>Offers:</strong> the help you can bring, such as social, paid ads, SEO, local marketing or sales leads.</li>
+<li><strong>Needs:</strong> what you're looking for, such as a revenue share or an ad budget.</li>
 </ul>
 <h3>Tips</h3>
 <ul>
-<li>Be specific. "Grew a fitness app from 2,000 to 20,000 monthly users" says more than "experienced marketer".</li>
-<li>Only claim what can be backed up. Builders may ask for evidence.</li>
-<li>Keep it up to date. The card can be edited at any time.</li>
+<li>Be specific. "Helped a bakery double its online orders in six months" says more than "experienced marketer".</li>
+<li>Say which types of Opus you know best: apps, products, services or businesses.</li>
+<li>Only claim what you can back up. Builders may ask for evidence.</li>
+<li>Keep it up to date. You can edit it at any time.</li>
 </ul>
 ''',
     },
     {
         "key": "grower-finding-apps",
-        "title": "How does a grower find apps to work with?",
-        "tags": ["growers", "find", "browse", "apps", "search"],
-        "summary": "Find lists the apps builders have put on Crescopus. Each app card opens to show the builder's pitch, what they need and what they offer.",
+        "title": "How does a grower find an Opus to work with?",
+        "tags": ["growers", "find", "browse", "opus", "search", "filters"],
+        "summary": "Browse shows every Opus builders have listed. Filter by type, needs, offers or verified ID, then open a card to see the full pitch.",
         "disclaimer": None,
         "body": '''
-<p>Find shows a card for each app that builders have listed. Opening a card shows the app's pitch, its category and platform, and what the builder is looking for in a grower.</p>
+<p>Browse shows a card for each app, product, service and business. Open one to see the pitch, what the builder needs and what they offer.</p>
+<h3>Filters</h3>
+<ul>
+<li><strong>Type:</strong> app, product, service or business. Only types that have something listed are shown.</li>
+<li><strong>Needs and Offers:</strong> for example builders who need local marketing, or who offer a revenue share.</li>
+<li><strong>Trust:</strong> only builders whose ID has been verified.</li>
+</ul>
 <h3>Things worth checking</h3>
 <ul>
-<li>Does the app fit the grower's skills and experience?</li>
-<li>Does the builder's list of needs match what the grower offers?</li>
-<li>Is the app already earning, or does it need monetising from scratch? Both can work, but the plan will look very different.</li>
-<li>Is the builder still actively working on it?</li>
+<li>Does it fit your skills and experience?</li>
+<li>Is it already earning, or starting from scratch? Both can work, but the plan will look very different.</li>
+<li>Where does it sell? A local service needs different help from an online shop.</li>
+<li>Could the builder cope with more customers?</li>
 </ul>
-<p><strong>[CONFIRM: describe any filters or search on Find, e.g. by category or platform.]</strong></p>
 ''',
     },
     {
         "key": "grower-connecting",
         "title": "How does a grower contact a builder?",
         "tags": ["growers", "connect", "connection-request", "introduction", "contact"],
-        "summary": "From an app's card, the grower sends a short introduction. The builder can accept or decline. Nothing is agreed at this stage.",
+        "summary": "Open the card and choose \"Start a CrescoPlan\" to send a short intro. The builder can accept or decline. Nothing is agreed at this stage.",
         "disclaimer": None,
         "body": '''
-<p>From an app's card, the grower can send the builder a connection request with a short introduction.</p>
-<h3>A good introduction</h3>
+<p>Open the card and choose <strong>Start a CrescoPlan</strong>. You write a short intro and confirm you understand that Crescopus isn't a party to any arrangement between you.</p>
+<h3>A good intro</h3>
 <ul>
-<li>Says why this app caught the grower's interest</li>
+<li>Says why this Opus caught your interest</li>
 <li>Gives one or two ideas for how it could grow</li>
 <li>Points to relevant experience</li>
 <li>Stays short. The detail comes later, in the CrescoPlan.</li>
 </ul>
 <h3>What happens next</h3>
-<p>The builder can accept or decline. If they accept, the two of them get a shared space in My Crescos. Sending or accepting a request does not commit either side to anything.</p>
-<p>Before sending, the grower confirms they understand that Crescopus doesn't broker, manage or guarantee any relationship formed on the platform and is not a party to it.</p>
+<p>The builder can accept or decline, and you can withdraw your request until they answer. If they accept, a CrescoPlan and private messages open for you both. That doesn't commit either of you to any goals or revenue terms.</p>
 ''',
     },
     {
         "key": "grower-my-crescos",
         "title": "What happens after a builder accepts?",
-        "tags": ["growers", "my-crescos", "partnership", "messages", "process"],
-        "summary": "The partnership appears in My Crescos, where the grower and builder can message each other, build a CrescoPlan and keep a CrescoLedger.",
+        "tags": ["growers", "crescoplan", "partnership", "messages", "process"],
+        "summary": "A CrescoPlan opens for the two of you, with four tabs: Goals, Revenue, Ledger and Messages. You can find it under My CrescoPlans.",
         "disclaimer": None,
         "body": '''
-<p>Once a builder accepts, the partnership (a "Cresco") appears in My Crescos for both of them. Each Cresco has:</p>
 <ul>
-<li><strong>Messages:</strong> a private conversation between the grower and the builder.</li>
-<li><strong>CrescoPlan:</strong> what they are trying to achieve together, who does what and how they will measure success.</li>
-<li><strong>CrescoLedger:</strong> a shared record of costs, time and revenue.</li>
+<li><strong>Goals:</strong> what you're trying to achieve together, who does what and how you'll measure success</li>
+<li><strong>Revenue:</strong> how revenue is shared, and when you're paid</li>
+<li><strong>Ledger:</strong> the CrescoLedger, a shared record of costs, time and revenue</li>
+<li><strong>Messages:</strong> a private conversation between you and the builder</li>
 </ul>
-<p>Anything that needs the grower's attention, such as a new message, a plan change or a ledger entry to confirm, shows under "Needs your attention" on their Home page.</p>
+<p>A good first step is to say hello in Messages, then draft some goals.</p>
+<p>Anything waiting for you, such as a new message, a plan to agree or a ledger entry to confirm, shows under <strong>Needs your attention</strong> on your Home page. You can also get emails about these, and switch them off in your account settings.</p>
 ''',
     },
     {
         "key": "grower-crescoplan",
-        "title": "What is a CrescoPlan, and how does a grower contribute to it?",
-        "tags": ["growers", "crescoplan", "plan", "actions", "measures"],
-        "summary": "The CrescoPlan is a shared plan the grower and builder write together. It sets out needs and offers, actions with owners and dates, and how success will be measured. Each version is agreed by both.",
-        "disclaimer": None,
+        "title": "How do we agree our goals?",
+        "tags": ["growers", "crescoplan", "goals", "actions", "measures"],
+        "summary": "In the Goals tab of your CrescoPlan. It sets out needs and offers, actions with owners and dates, and how success will be measured. It counts once you've both agreed the same version.",
+        "disclaimer": "This page explains how Crescopus works. It is not legal, tax or financial advice.",
         "body": '''
-<p>The CrescoPlan is where the grower and the builder agree what they are setting out to do.</p>
-<h3>What it contains</h3>
+<h3>What the goals contain</h3>
 <ul>
-<li><strong>Needs and offers:</strong> what each side needs and brings. Ticked items from each person's card can be added with a tap.</li>
-<li><strong>Actions:</strong> what will be done, who owns it, by when, and its status.</li>
-<li><strong>Measures:</strong> how success is judged, with a target, the evidence that will show it, and when it will be reviewed.</li>
+<li><strong>Needs and offers:</strong> what each of you needs and brings</li>
+<li><strong>Actions:</strong> what will be done, who owns it, by when, and its status</li>
+<li><strong>Measures of success:</strong> a target, the evidence that will show it, and when you'll review it</li>
 </ul>
-<h3>How it is agreed</h3>
-<p>Either side can edit the plan. Each saved change creates a new version, and both the grower and the builder agree to it. The history shows every version and who changed what.</p>
-<h3>Why it matters for the grower</h3>
-<p>A clear, agreed plan sets out what the grower is expected to do and how results will be judged, which helps avoid misunderstandings later. Agreeing a plan is not a contract. Anything the two of them want to be binding should be agreed separately, ideally with independent advice.</p>
+<h3>How they are agreed</h3>
+<p>Either of you can edit the goals. Each save creates a new version, and it only counts as agreed when you've both agreed the latest one. The history shows every version.</p>
+<h3>Choosing good measures</h3>
+<p>Pick something you can both see, such as installs for an app, orders for a product, bookings for a service or monthly sales for a business.</p>
+<p>A CrescoPlan is a shared working plan. If you want certainty about your legal position, take independent advice.</p>
 ''',
     },
     {
         "key": "grower-ledger",
         "title": "How does a grower record their time and costs?",
         "tags": ["growers", "crescoledger", "ledger", "time", "costs", "rates"],
-        "summary": "In the CrescoLedger. The grower adds entries for costs or time, and the builder confirms them. Time is valued at an hourly rate both sides agree.",
+        "summary": "In the CrescoLedger. You add an entry for a cost or your time, and the builder confirms it. Time is valued at an hourly rate you both agree.",
         "disclaimer": None,
         "body": '''
-<p>The CrescoLedger is a shared record of what each side puts in and what the app earns. The builder chooses the ledger's currency.</p>
+<p>The CrescoLedger is a shared record of what each of you puts in and what the Opus earns. The builder chooses its currency.</p>
 <h3>Adding entries</h3>
-<p>Either side can add an entry, for example ad spend, a tool subscription or hours worked. The other side then confirms it, or queries it if something looks wrong. Confirming only means agreeing the entry is an accurate record.</p>
+<p>Add things like ad spend, a tool subscription or hours worked, with a link to the receipt if there is one. The builder confirms each entry, or sends a query if something needs checking. Confirming only means agreeing that the entry is accurate.</p>
 <h3>Time and hourly rates</h3>
-<p>Time entries are valued at an hourly rate that both sides agree. Until a rate is agreed, time is recorded at zero cost. When a new rate is agreed, the two of them choose whether it applies to time entries that are still pending.</p>
-<h3>Goodwill and recoverable costs</h3>
+<p>Time is valued at an hourly rate you both agree. Until then it is saved at zero, marked "rate pending". When you propose a rate, you choose whether it also applies to those pending entries.</p>
+<h3>Recoverable or Goodwill</h3>
 <ul>
-<li><strong>Recoverable:</strong> a cost the two sides may later agree to recover, for example out of revenue.</li>
-<li><strong>Goodwill:</strong> effort that isn't expected to be paid back but is still acknowledged, for example work done before the partnership began. It can still be useful when discussing something like equity.</li>
+<li><strong>Recoverable:</strong> can be recovered later, if you both agree how.</li>
+<li><strong>Goodwill:</strong> not to be recovered, but counted as your contribution.</li>
 </ul>
 ''',
     },
@@ -168,92 +173,102 @@ PAGES = [
         "key": "grower-getting-paid",
         "title": "How does a grower get paid?",
         "tags": ["growers", "payment", "revenue-share", "money", "recovery"],
-        "summary": "Directly by the builder, on terms the two of them agree. Crescopus never holds or moves money. The CrescoLedger keeps a shared record to support those discussions.",
+        "summary": "Directly by the builder, on the revenue terms you both agree in your CrescoPlan. Crescopus never holds or moves money.",
         "disclaimer": "This page explains how Crescopus works. It is not legal, tax or financial advice.",
         "body": '''
-<p>Crescopus never holds, moves or guarantees any money. Any payment is made directly between the builder and the grower, on terms they agree between themselves.</p>
 <h3>Agreeing the terms</h3>
-<p>Most partnerships are based on a share of the revenue the app earns. The two sides agree the percentage, what counts as revenue and when payments are made. Writing these terms into a separate agreement is strongly recommended.</p>
-<h3>How the ledger helps</h3>
+<p>The Revenue tab takes you through five short steps. Together you agree:</p>
 <ul>
-<li>Revenue, costs and time are recorded in one place that both can see.</li>
-<li>Either side can propose a recovery settlement. The other side accepts or declines it. Nothing is ever recovered automatically.</li>
-<li>The ledger can be exported as a CSV file.</li>
+<li>Which revenue is shared: all of it, only revenue above a baseline, or only sales you bring in</li>
+<li>Your percentage, and whether it's taken from gross revenue, net revenue or profit</li>
+<li>How often you're paid, and the evidence the builder shares each time</li>
+<li>How long it runs, the notice period, and any buyout or first refusal</li>
 </ul>
-<p>Figures in the ledger help the two sides negotiate. Confirming an entry or a settlement does not create any obligation to pay.</p>
+<p>If you're paid on sales you bring in, be clear about how you'll both know which ones they are, such as a discount code or asking new customers how they heard about the business. Say whether repeat purchases count too.</p>
+<h3>Being paid</h3>
+<p>The builder records revenue in the CrescoLedger with evidence, and you confirm it. They then pay you directly, for example by bank transfer. Crescopus cannot collect money for you.</p>
+<h3>Getting costs back</h3>
+<p>If you've agreed that a cost or some time is recoverable, record the repayment as a recovery settlement in the ledger, so you both agree what is still outstanding. Nothing is recovered automatically.</p>
 ''',
     },
     {
         "key": "grower-protecting-effort",
         "title": "How can a grower protect their time and effort?",
         "tags": ["growers", "trust", "protection", "risk", "agreement"],
-        "summary": "By agreeing a clear plan, recording time and costs as they go, getting entries confirmed, and putting the important terms in a separate written agreement.",
+        "summary": "Agree goals and revenue terms before you do much work, record time and costs as you go, and get entries confirmed.",
         "disclaimer": "This page explains how Crescopus works. It is not legal, tax or financial advice.",
         "body": '''
-<p>Working for a share of future revenue carries risk for a grower. Some good habits help:</p>
+<p>Working for a share of future revenue carries risk. Some good habits help:</p>
 <ul>
-<li><strong>Agree the plan first.</strong> A CrescoPlan both sides have agreed sets out what was expected.</li>
-<li><strong>Agree an hourly rate early.</strong> Time is recorded at zero cost until a rate is agreed.</li>
-<li><strong>Record as you go.</strong> Add time and costs to the CrescoLedger promptly, and ask for them to be confirmed.</li>
-<li><strong>Mark goodwill clearly.</strong> Effort that isn't expected to be repaid can still be acknowledged.</li>
-<li><strong>Get it in writing.</strong> Put the revenue share and any payment terms in a separate agreement, ideally with independent advice.</li>
+<li><strong>Agree goals and revenue terms first.</strong> They only count once you've both agreed the same version.</li>
+<li><strong>Agree the evidence.</strong> Know which report or statement will show the revenue, and check it before you confirm an entry.</li>
+<li><strong>Agree an hourly rate early.</strong> Time is saved at zero until you do.</li>
+<li><strong>Record as you go.</strong> Add time and costs promptly, and ask for them to be confirmed.</li>
+<li><strong>Agree the ending too.</strong> The notice period and buyout decide what happens if one of you wants to stop.</li>
+<li><strong>Promote honestly.</strong> You're responsible for following advertising and data protection rules in what you do.</li>
 </ul>
-<p>Crescopus does not check or guarantee any figures, and it is not a party to any arrangement between a builder and a grower.</p>
+<p>Crescopus does not check or guarantee any figures, and isn't a party to what you agree. For anything important, get independent advice.</p>
 ''',
     },
     {
         "key": "grower-disagreements",
-        "title": "What if the grower and builder disagree about a ledger entry?",
-        "tags": ["growers", "crescoledger", "disagreement", "query", "crescoguide"],
-        "summary": "Either side can query an entry. The two of them talk it through, and either can ask the CrescoGuide for a neutral summary. The entry keeps counting in the totals while it is open.",
+        "title": "What if we disagree about a ledger entry?",
+        "tags": ["growers", "crescoledger", "disagreement", "query", "dispute", "crescoguide"],
+        "summary": "Use Query for a quick question, or raise a dispute to set out both sides and agree a fix. Either of you can ask the CrescoGuide for a neutral summary.",
         "disclaimer": "This page explains how Crescopus works. It is not legal, tax or financial advice.",
         "body": '''
-<p>If an entry doesn't look right, either side can query it from the ledger. Each person then gives their side.</p>
+<h3>Query</h3>
+<p>If an entry waiting for you doesn't look right, choose <strong>Query</strong> and say what needs checking.</p>
+<h3>Dispute</h3>
+<p>For something bigger, choose <strong>Raise a dispute</strong>.</p>
 <ul>
-<li>A queried entry keeps counting in the ledger totals while it is open.</li>
-<li>Either side can ask the CrescoGuide, an AI tool, for a neutral summary of both sides. It is advisory only, may contain mistakes and is not professional advice. Each account has three free summaries.</li>
-<li>If the other side doesn't respond for 14 days, the query can be closed without agreement.</li>
+<li>The entries are locked until it's settled. They still count in the totals, marked "in dispute".</li>
+<li>You each give your side, and can add a link to evidence.</li>
+<li>Either of you proposes a resolution. When the other agrees, the ledger is updated.</li>
+<li>If the other person doesn't respond for 14 days, you can close it without agreement. The record stays.</li>
 </ul>
-<p>If the two sides still can't agree, an independent mediator or professional adviser may help.</p>
+<h3>CrescoGuide summaries</h3>
+<p>Either of you can ask the CrescoGuide, an AI tool, for a neutral summary of both sides. It is advisory only and may contain mistakes. Each account has three free summaries.</p>
+<p>Crescopus doesn't decide disputes. If you still can't agree, an independent mediator may help.</p>
 ''',
     },
     {
         "key": "grower-multiple-apps",
-        "title": "Can a grower work with more than one app?",
-        "tags": ["growers", "multiple", "apps", "partnerships"],
-        "summary": "Yes. Each app is a separate Cresco with its own plan and ledger.",
+        "title": "Can a grower work with more than one Opus?",
+        "tags": ["growers", "multiple", "opus", "partnerships"],
+        "summary": "Yes. Each one is a separate CrescoPlan with its own goals, revenue terms, ledger and messages.",
         "disclaimer": None,
         "body": '''
-<p>A grower can work with several apps, including more than one from the same builder. Each partnership is its own Cresco in My Crescos, with its own messages, CrescoPlan and CrescoLedger.</p>
-<p>It is worth being open with each builder about other commitments, especially with apps that compete with each other.</p>
-<p><strong>[CONFIRM: is there any limit on the number of active Crescos a grower can have?]</strong></p>
+<p>You can work with several builders, or on more than one Opus from the same builder. Crescopus doesn't limit how many CrescoPlans a grower has.</p>
+<p>Be open with each builder about your other commitments, especially if they compete with each other.</p>
 ''',
     },
     {
         "key": "grower-ending",
         "title": "How does a grower end a partnership or leave Crescopus?",
-        "tags": ["growers", "ending", "withdraw", "leave", "card"],
-        "summary": "Either side can end a partnership from its Cresco; its plan and ledger stay as a read-only record. A grower can also withdraw their card, which hides it from Find and lets them choose which partnerships to end. A withdrawn card can be restored.",
+        "tags": ["growers", "ending", "withdraw", "leave", "card", "pause"],
+        "summary": "Either of you can end a partnership at any time from Messages. You can also ask to pause it, withdraw your card, or close your account.",
         "disclaimer": None,
         "body": '''
 <h3>Ending a partnership</h3>
-<p>Either side can end a partnership from the Cresco, giving a reason. Once it ends, its plan and ledger become read-only but stay available to both sides as a record.</p>
-<h3>Withdrawing a grower card</h3>
-<p>A grower can withdraw their card. It disappears from Find straight away, so nobody new can connect, and any pending connection requests are declined. The grower can choose which active partnerships to end at the same time; any left unticked carry on.</p>
-<p>Plans and ledgers stay available to both sides either way, and a withdrawn card can be restored later from the dashboard.</p>
+<p>Open the CrescoPlan, go to Messages and choose <strong>End this partnership</strong>. Give a short reason, which the builder will see. The plan and ledger become read-only but stay available to you both. Check the notice period in your revenue terms first, and agree what is still owed.</p>
+<h3>Taking a break</h3>
+<p>You can ask to pause instead. It pauses when the builder agrees, and either of you can resume it.</p>
+<h3>Withdrawing your card</h3>
+<p>Your card disappears from Browse straight away and pending requests are declined. You choose which partnerships to end at the same time, and you can restore the card later.</p>
+<h3>Closing your account</h3>
+<p>You can do this from your account settings. Your CrescoPlans are ended but kept, read-only, for the other person, with your name shown as "Former member".</p>
 ''',
     },
     {
         "key": "grower-cost",
         "title": "Does it cost a grower anything to use Crescopus?",
         "tags": ["growers", "cost", "fees", "free", "pricing"],
-        "summary": "No. Crescopus is free today. Any partnership started while it is free stays free for its lifetime.",
+        "summary": "No. Growers never pay, and Crescopus never takes a percentage of what you earn.",
         "disclaimer": None,
         "body": '''
-<p>Crescopus doesn't charge anything today: no fee for cards, connecting or the revenue a grower shares with a builder.</p>
-<p>A fee may be introduced later for partnerships started from that point on. Any partnership started while Crescopus is free stays free for its lifetime.</p>
-<p>The earliest builders and growers also carry a founding member mark on their profile.</p>
-<p>Some extras, such as more CrescoGuide summaries, may come with a premium subscription in future.</p>
+<p>Your card, browsing, connecting and every CrescoPlan are free for you as a grower. The builder's subscription covers the CrescoPlan for both of you, and Crescopus never takes a percentage of what you earn together.</p>
+<p>If the builder's trial or subscription ends, a CrescoPlan above their limit becomes read-only for you both until they subscribe again. Messages stay open and nothing is deleted.</p>
 ''',
     },
 ]

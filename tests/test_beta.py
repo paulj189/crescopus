@@ -20,7 +20,7 @@ def test_banner_is_a_short_welcome_without_pricing(app, client, founder_open):
     app.config["FOUNDER_OPEN"] = founder_open
     html = _page(client)
     banner = html[html.index('class="cx-beta-banner"'):].split("</div>")[0]
-    assert "<strong>Crescopus is in public beta.</strong> Builders, list your apps. Growers, list your skills. " \
+    assert "<strong>Crescopus is in public beta.</strong> Builders, list your Opus. Growers, list your skills. " \
            "Always free to list, so you can find the right partner and grow revenue together.</p>" in banner
     assert "trial" not in banner
 
