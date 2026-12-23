@@ -106,3 +106,11 @@ def test_migration_matches_the_code():
     tag_sql = sql + (ROOT / "sql/migration_tag_options.sql").read_text()
     for slug, label in GROWTH_TAGS:
         assert f"('{slug}'" in tag_sql and f"'{label}'" in tag_sql
+
+
+def test_equity_is_switched_off_but_kept_on_cards_that_have_it(monkeypatch):
+    from app import tags
+    monkeypatch.setattr(tags, "_cache", {"at": tags.time.time(), "rows": tags._fallback_rows()})
+    assert "equity" not in dict(tags.builder_offers()) and "equity" not in dict(tags.grower_needs())
+    assert dict(tags.builder_offers(keep=["equity"]))["equity"] == "Equity (retired)"
+    assert tags.labels()["equity"] == "Equity"

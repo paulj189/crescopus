@@ -56,7 +56,7 @@ def test_terms_reflect_the_agreed_monetisation(client):
 
 def test_privacy_names_our_processors(client):
     page = client.get("/privacy").get_data(as_text=True)
-    for name in ("Supabase", "Render", "Cloudflare", "Anthropic", "Paddle", "RevenueCat", "LinkedIn", "GitHub"):
+    for name in ("Supabase", "Render", "Cloudflare", "Anthropic", "Paddle", "LinkedIn", "GitHub"):
         assert name in page
     assert "ZC302218" in page
 

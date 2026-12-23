@@ -31,6 +31,9 @@ insert into public.tag_options (slug, label, tag_group, position) values
   ('marketplaces',    'Online marketplaces', 'growth', 120)
 on conflict (slug) do nothing;
 
+-- Equity is switched off: offering it may be regulated in the UK. Cards that have it keep it.
+update public.tag_options set active = false where slug = 'equity';
+
 -- 3. Wording inside the card functions.
 do $$
 declare

@@ -1,393 +1,397 @@
-# Crescopus guide: version 1 draft pages
+# Crescopus guide: version 2 draft pages
 
-Written from a builder's point of view. Every **[CONFIRM: ...]** note marks a fact to check or decide. A page cannot be submitted for review until its notes are removed.
+Written from a builder's point of view. Built from crescopus_pages_v1.py; edit that file, not this one.
 
-16 pages. Pages tagged `start` appear first in the guide.
-
+17 pages. Pages tagged `start` appear first in the guide.
 
 ---
 
 ## 1. What is Crescopus?
 
-`what-is-crescopus`  |  tags: start, overview, crescopus
+`what-is-crescopus`  |  tags: start, overview, crescopus, opus
 
-**In short:** Crescopus connects app builders with growers who can build an app's revenue. Instead of selling the app, you share the revenue with your grower.
+**In short:** Crescopus connects people who've built something with people who can grow it. You list your Opus: an app, product, service or small business. Then you find a grower and share the upside.
 
-Plenty of good apps stall because their builders don't have the time, skills or appetite to market and monetise them. Crescopus connects those builders with **growers**: people and small teams who specialise in growing an app's audience and income.
+Plenty of good work stalls because the person who built it doesn't have the time, skills or appetite to market it. Crescopus connects those **builders** with **growers**: people who know how to find an audience.
 
-Instead of selling the app, you and a grower agree a **revenue-share partnership**. The grower does the growing, and you both share the income it brings.
+The name comes from the Latin *cresco*, to grow, and *opus*, a work. Your **Opus** is the work you want to grow: an app, product, service or small business.
 
 ### What Crescopus does
 
-- Helps you list your app and find a grower
-- Lets growers send proposals that you can compare
-- Tracks the revenue and works out each side's share
-- Gives you and your grower a place to message each other and manage the partnership
+- Lets you list your Opus for free and find a grower who fits
+- Gives the two of you a shared CrescoPlan, with goals, revenue terms and private messages
+- Keeps a shared CrescoLedger of costs, time and revenue that you both confirm
 
 ### What Crescopus does not do
 
 - It never holds or moves your money. You and your grower settle directly with each other.
-- It does not take ownership of your app.
-- It does not give legal, tax or financial advice.
-
+- It does not take ownership of your Opus, or a percentage of your revenue.
+- It does not give legal, tax or financial advice, and it isn't a party to what you agree.
 
 ---
 
-## 2. What is the difference between a builder and a grower?
+## 2. What can I list on Crescopus?
+
+`what-can-i-list`  |  tags: start, listing, opus, types, rules
+
+**In short:** An app, a product, a service or a small business that you own or have the right to list. A few things aren't allowed, such as gambling, weapons and investment schemes.
+
+Whatever you list is called your **Opus**. It can be one of four types:
+
+- **App:** a mobile, web or desktop app
+- **Product:** something you sell, physical or digital
+- **Service:** work you do for customers
+- **Business:** a small business as a whole
+
+### What you can't list
+
+- Anything illegal, or that infringes someone else's rights
+- Adult content or services
+- Gambling
+- Weapons
+- Investment or get-rich schemes
+
+### Your responsibilities
+
+You are responsible for what you list and sell, including its quality, safety, delivery, refunds, insurance and any licences it needs. Your customers buy from you, never from Crescopus. The Terms of Use have the full rules.
+
+---
+
+## 3. What is the difference between a builder and a grower?
 
 `builders-and-growers`  |  tags: roles, builders, growers
 
-**In short:** A builder owns the app. A grower brings the skills and effort to grow its revenue. Each partnership is between one builder and one grower.
+**In short:** A builder owns the Opus. A grower brings the skills and effort to grow it. Each CrescoPlan is between one builder and one grower.
 
 ### Builders
 
-A builder is the person or team who made the app and owns it. As a builder you list your app, receive proposals and decide which grower to work with. You stay in charge of the app itself.
+A builder has made something and owns it: an app, product, service or small business. As a builder you list your Opus, choose which grower to work with and stay in charge of what you've built.
 
 ### Growers
 
-A grower is someone who grows an app's audience and income, for example through marketing, promotion, pricing or distribution. A grower looks at listings and sends proposals that set out the revenue share they are proposing, their plan for growing the app, and their track record.
+A grower knows how to find an audience, for example through marketing, social media, sales, partnerships or PR. A grower makes one card about themselves and usually works for a share of what they help create.
 
 ### One builder, one grower
 
-Each partnership is between one builder and one grower, and covers one revenue stream. See "What is a revenue stream?" to find out how that works.
-
+Each CrescoPlan is between one builder and one grower, about one Opus. Each account is either a builder or a grower.
 
 ---
 
-## 3. How does Crescopus work from start to finish?
+## 4. How does Crescopus work from start to finish?
 
 `how-it-works`  |  tags: start, process, getting-started, steps
 
-**In short:** List your app, compare proposals, start with a trial, then formalise the partnership. Revenue is tracked and you settle directly with your grower.
+**In short:** List your Opus, connect with a grower, agree a CrescoPlan and keep a shared CrescoLedger. You settle up directly with each other.
 
-- **List your app.** Describe it and say which revenue streams you want help with.
-- **Connect.** Growers can approach you, and you can approach growers. Either side can send a connection request, and the other side can accept or decline.
-- **Compare proposals.** A proposal sets out the revenue share, the grower's growth plan and their track record.
-- **Choose one grower.** Each partnership is one builder with one grower.
-- **Start a trial.** You work together and message each other inside the partnership.
-- **Formalise.** If the trial is going well, either side can propose making it a full partnership, and the other side accepts.
-- **Earn and settle.** Revenue is tracked, Crescopus works out each side's share, and you settle directly with each other.
-- **Review or end it.** Either side can end a partnership with a clean break.
+1. **List your Opus.** Your card says what it is, what you need and what you offer.
+1. **Browse and reach out.** You can approach growers and they can approach you. A short intro is all it takes.
+1. **Connect.** When a request is accepted, a CrescoPlan opens for the two of you, with private messages.
+1. **Agree your goals.** Set out who does what, by when, and how you'll measure success.
+1. **Agree the revenue terms.** Decide which revenue is shared, how much the grower receives and when it's paid.
+1. **Keep the ledger.** Record costs, time and revenue. The other person confirms each entry.
+1. **Settle up.** You pay your grower directly, on the terms you agreed.
 
-**[CONFIRM: check these steps and names (connection request, proposal, trial, formalise) match how the app works today.]**
-
+Either of you can end the partnership at any time, and you can pause it if you both agree.
 
 ---
 
-## 4. How do I list my app?
+## 5. How do I list my Opus?
 
-`listing-your-app`  |  tags: listing, builders, getting-started
+`listing-your-app`  |  tags: listing, builders, getting-started, card
 
-**In short:** A listing tells growers what your app does and which revenue streams you'd like help with, so they can decide whether to send a proposal.
+**In short:** Choose "List your Opus" on your Home page, pick its type and fill in a few details. Listing is free, and you can add more to your card afterwards.
 
-Your listing is how growers find and judge your app. The more accurate it is, the better the proposals you will receive.
+1. On your Home page, choose **List your Opus**.
+1. Pick the type: app, product, service or business.
+1. Add its name, a tagline, a short description and a category. Apps also ask for a platform. The other types ask where it sells, and services and businesses can add a location.
+1. Publish it. Your card can be seen straight away.
+1. Choose **Edit card** to add images, a fuller pitch, and your Needs and Offers.
 
-### What to include
+### Tips for a good card
 
-- What the app does and who it is for
-- How it earns money today, if it does
-- Which revenue streams you would like a grower to work on
-- Honest figures. Revenue is tracked and checked later, so overstating it will not help you
+- Say who it's for, how it's going so far and what makes it worth growing
+- Be specific about the help you need, for example social media, local marketing or sales leads
+- Use honest figures. Your grower will see the real ones in the ledger
 
-### Tips
-
-- Be specific about what is working and what is not
-- Say what kind of help you want, for example more users or better pricing
-- Connect RevenueCat if you use it, so your revenue can be checked automatically
-
-**[CONFIRM: list the actual listing fields, and where to find "create a listing" in the app.]**
-
+You can list more than one Opus. Each has its own card.
 
 ---
 
-## 5. How do I choose the right grower?
+## 6. How do I choose the right grower?
 
-`choosing-a-grower`  |  tags: growers, proposals, choosing, comparing
+`choosing-a-grower`  |  tags: growers, choosing, comparing, browse
 
-**In short:** Compare proposals on the revenue share, the growth plan and the grower's track record, and talk to the grower before you decide.
+**In short:** Browse growers by what they offer, look at their experience and badges, and talk before you agree goals and revenue terms.
 
-### What to compare
-
-- **The revenue share** they are proposing, and exactly what it applies to
-- **Their growth plan**: is it specific to your app, or generic?
-- **Their track record**: past partnerships and how they ended
+On Browse, the Growers tab shows every grower's card. You can filter by what they need, what they offer and whether their ID is verified.
 
 ### Questions worth asking
 
-- Which similar apps have you grown, and what happened?
-- What will you do in the first few weeks?
-- What access to my app or accounts do you need, and why?
-- How will you report progress to me?
+- What similar work have you grown, and what happened?
+- What would you do in the first few weeks?
+- What access to my accounts would you need, and why?
+- How will you keep me up to date?
 - What happens if results are slow?
 
 ### Take your time
 
-You choose one grower per partnership, so it is worth talking to more than one. Starting with a trial lets you see how it works in practice before you commit.
-
+Accepting a request opens a CrescoPlan so you can talk and plan. It doesn't commit you to any goals or revenue terms. Those only count once you've both agreed them.
 
 ---
 
-## 6. Can I trust a grower?
+## 7. Can I trust a grower?
 
-`trust-and-safety`  |  tags: start, trust, safety, track-record, growers
+`trust-and-safety`  |  tags: start, trust, safety, badges, growers
 
-**In short:** Crescopus gives you information to judge a grower and keeps your money out of the middle, but it cannot guarantee how any grower will behave.
+**In short:** Crescopus gives you badges, a shared plan and a confirmed ledger, and keeps your money out of the middle. It can't guarantee how anyone will behave.
 
-No platform can guarantee how someone will behave. What Crescopus does is give you information and structure so that you are not relying on trust alone.
+### What helps
 
-### What helps you judge a grower
-
-- **Track record.** Past partnerships count towards a grower's record, including the reasons given when a partnership ended.
-- **Tracked revenue.** Revenue is tracked, and checked automatically where RevenueCat is connected, so figures are not taken purely on trust.
-- **Your money stays with you.** Crescopus never holds your money, so there is no pot of funds for anyone to disappear with.
-- **You keep your app.** A partnership shares revenue. It does not transfer ownership.
+- **Badges.** A badge such as "ID verified" or "LinkedIn linked" means that one check was done. It isn't an endorsement.
+- **A shared record.** Goals, revenue terms and ledger entries only count when you've both agreed or confirmed them, and the history is kept.
+- **Your money stays with you.** Crescopus never holds it.
+- **You keep your Opus.** A CrescoPlan doesn't transfer ownership.
 
 ### What Crescopus cannot do
 
 - Guarantee that a grower will deliver results
-- Collect a share that someone fails to pay you, because it does not handle payments
-
-**[CONFIRM: say what checks, if any, Crescopus makes on growers when they join, and who can see a grower's track record.]**
+- Check what members say about their experience
+- Collect money that someone fails to pay
 
 ### Sensible precautions
 
-- Start with a trial before you formalise
 - Ask for examples or references
-- Give a grower only the access they need for the revenue stream they are working on
-- Keep your conversations inside the partnership, so there is a record
+- Start with a few small goals
+- Give a grower only the access they need, and never share your passwords
+- Keep your conversations in Crescopus messages, so there is a record
 
 *Notice shown with this page: This page explains how Crescopus works. It is not legal, tax or financial advice. If it differs from the terms you have agreed to, those terms apply.*
 
-
 ---
 
-## 7. Do I keep ownership of my app?
+## 8. Do I keep ownership of my Opus?
 
 `app-ownership`  |  tags: ownership, builders, rights
 
-**In short:** Yes. A Crescopus partnership shares revenue. It is not a sale, and you remain the owner of your app.
+**In short:** Yes. Using Crescopus doesn't transfer ownership. A CrescoPlan is about growing your Opus together, not selling it.
 
-You stay the owner of your app. A partnership gives your grower a share of the revenue from the stream they work on. It does not give them a stake in the app itself.
+You stay the owner of your app, product, service or business. Neither Crescopus nor your grower gets a stake in it by joining a CrescoPlan.
 
-- You are not selling your app
-- Growers do not receive equity in your app through Crescopus
-- Either side can end the partnership with a clean break
+### Two optional terms to know about
 
-**[CONFIRM: check that your terms say the builder always keeps ownership, and say how any code, accounts or customer data a grower works with are handled.]**
+The revenue terms can include:
+
+- **First refusal:** if you decide to sell your Opus, your grower gets the first chance to buy it. It's suggested for apps and products, and switched off to begin with for services and businesses.
+- **A buyout:** you can end the grower's share early by paying a price you've agreed in advance.
+
+Both are your choice, and only apply if you both agree them. If your grower will create something for you, such as designs or content, agree in writing who owns it.
 
 *Notice shown with this page: This page explains how Crescopus works. It is not legal, tax or financial advice. If it differs from the terms you have agreed to, those terms apply.*
 
-
 ---
 
-## 8. Does Crescopus handle my money?
+## 9. Does Crescopus handle my money?
 
 `how-money-works`  |  tags: start, money, payments, settlement
 
-**In short:** No. Crescopus never holds or moves money. Revenue is tracked, the split is calculated, and you and your grower settle directly with each other.
+**In short:** No. Crescopus never holds or moves money, and never takes a percentage. Revenue stays in your own accounts and you pay your grower directly.
 
-No. Crescopus never holds or moves money, and your payments never pass through us. That is deliberate: it keeps your money out of the middle.
+Your customers pay you as they do now. You then pay your grower directly, for example by bank transfer, on the terms the two of you agreed.
 
-### How it works
+### What Crescopus gives you
 
-- Revenue from your app is tracked, either automatically through RevenueCat or from figures reported by the person who receives it.
-- Crescopus works out each side's share from those figures, using the revenue share you agreed.
-- You and your grower settle directly with each other, using your own payment methods.
-
-**[CONFIRM: say who pays whom, how often, and the default settlement period.]**
+- Revenue terms that set out the share, how often you settle up and the evidence you'll show
+- A CrescoLedger where costs, time and revenue are recorded and confirmed by both of you
 
 ### Worth knowing
 
-- Because Crescopus does not handle payments, it cannot collect an unpaid share for you.
-- You are responsible for your own tax affairs. Consider getting independent advice.
+- Crescopus cannot collect an unpaid share for either of you.
+- You are responsible for your own tax. Consider getting independent advice.
 
 *Notice shown with this page: This page explains how Crescopus works. It is not legal, tax or financial advice. If it differs from the terms you have agreed to, those terms apply.*
 
+---
+
+## 10. How is revenue recorded and checked?
+
+`revenue-tracking`  |  tags: revenue, tracking, crescoledger, ledger, evidence
+
+**In short:** You add revenue to the CrescoLedger with a link to the evidence, and your grower confirms it. Only confirmed entries count in the totals.
+
+1. Either of you adds a revenue entry to the CrescoLedger, usually the builder.
+1. Include a link to the evidence, or a reference.
+1. The other person confirms it, or sends a query if something needs checking.
+
+### What counts as evidence
+
+You choose this together in the revenue terms. For example:
+
+- **App:** App Store, Google Play or payment provider reports
+- **Product:** shop or marketplace sales reports
+- **Service:** invoices and a list of introduced customers
+- **Business:** a monthly sales report or accounts summary
+
+Leave out sales tax and VAT, and remove customers' personal details before you share anything. Crescopus doesn't check the figures itself.
 
 ---
 
-## 9. How is revenue tracked and checked?
+## 11. Can I work with more than one grower?
 
-`revenue-tracking`  |  tags: revenue, tracking, revenuecat, verification
+`revenue-streams`  |  tags: revenue, growers, multiple, crescoplan
 
-**In short:** Where possible, revenue comes straight from RevenueCat so it can be checked. Otherwise it is reported by the person who receives it.
+**In short:** Yes. Each grower has a separate CrescoPlan, with its own goals, revenue terms, ledger and messages.
 
-Crescopus tracks revenue in one of two ways:
+You can work with several growers on the same Opus, or with different growers on different Opuses. Each partnership is a separate CrescoPlan, and growers can't see each other's.
 
-- **Automatically through RevenueCat**, where your app uses it. The figures come straight from RevenueCat, so they can be checked.
-- **Self-reported**, where that is not possible. The person who receives the revenue enters the figures, so they rely more on trust.
+### Avoid sharing the same revenue twice
 
-Either way, Crescopus then works out each side's share from the tracked figures.
+If two growers work on the same Opus, make sure their shares don't overlap by accident. For example, one could earn on trade customers they introduce, and the other on sales from social media. The "Only sales the grower brings in" option in the revenue terms is made for this.
 
-### Tips
-
-- If you can, connect RevenueCat. It gives both sides more confidence.
-- If figures are self-reported, agree up front how you will check them, for example by sharing statements from time to time.
-
-**[CONFIRM: say what checks Crescopus applies to self-reported figures, and how often figures are updated.]**
-
+The number of active CrescoPlans you can have depends on your subscription. See "Does Crescopus cost anything?"
 
 ---
 
-## 10. What is a revenue stream?
+## 12. How do we agree the revenue share?
 
-`revenue-streams`  |  tags: revenue, streams, channels
+`revenue-share`  |  tags: revenue, split, share, terms, baseline
 
-**In short:** A revenue stream is a channel your app earns through. A partnership covers one stream, so one app can have different growers for different streams.
+**In short:** In the Revenue tab of your CrescoPlan. Five short steps cover which revenue is shared, how much, when it's paid and how it ends. It counts once you both agree the same version.
 
-A revenue stream is a channel through which your app earns money, such as:
+The first step is to choose which revenue is shared:
 
-- In-app purchases through the app stores
-- Web payments, for example through RevenueCat
-- Advertising
-- An existing payment processor
-- Something else
+- **All revenue.** Simple, and fair when there's little or no income yet.
+- **Only revenue above a baseline.** You keep the income you already have, and share the growth beyond it.
+- **Only sales the grower brings in.** The share covers customers you can trace to the grower's work.
 
-### Why it matters
+### Then you choose
 
-Each partnership covers one revenue stream. That means one app can have a different grower, on different terms, for each stream. For example, one grower might work on advertising while another works on web subscriptions.
+- Whether the percentage is taken from gross revenue, net revenue (after fees) or profit
+- The grower's percentage, with a lower rate above a set amount if you want one
+- How often you settle up, and the evidence you'll share
+- How long it runs, the notice period, and whether a buyout or first refusal applies
 
-It also keeps things clear: each grower is rewarded only for the stream they work on.
-
-
----
-
-## 11. How is the revenue share worked out?
-
-`revenue-share`  |  tags: revenue, split, share, terms
-
-**In short:** The revenue share is agreed before you start. Crescopus then works out each side's share from the tracked revenue.
-
-The revenue share is set out in the proposal you accept, so you know the terms before you begin. After that, Crescopus works out each side's share from the revenue it tracks for the stream.
-
-**[CONFIRM: say whether the share applies to all revenue from the stream or only to revenue above a baseline, and whether app store fees and taxes are taken off before the split.]**
-
-### Questions to ask before you agree
-
-- What exactly does the percentage apply to?
-- Is there a starting baseline, so the grower is rewarded only for growth?
-- Are store fees and taxes taken off before the split?
-- Does the share change over time?
-
-Crescopus may also charge a platform fee in future. It would be separate from the split between you and your grower. See "Does Crescopus cost anything?"
+Crescopus suggests a starting point for each type of Opus, and a calculator shows what each choice means in money. You can change any of it. The terms are an agreement between you and your grower. Crescopus isn't a party to it.
 
 *Notice shown with this page: This page explains how Crescopus works. It is not legal, tax or financial advice. If it differs from the terms you have agreed to, those terms apply.*
 
-
 ---
 
-## 12. What is a trial, and what is a CrescoPact?
+## 13. What is a CrescoPlan?
 
-`trial-and-formalising`  |  tags: trial, formalise, crescopact, partnership
+`trial-and-formalising`  |  tags: start, crescoplan, goals, partnership, exploring
 
-**In short:** A partnership starts as a trial. If it is going well, either side can propose to formalise it as a CrescoPact, and the other side accepts.
+**In short:** A CrescoPlan is the shared space for you and one grower. It holds your goals, revenue terms, CrescoLedger and messages.
 
-When you and a grower decide to work together, the partnership starts as a **trial**. It gives you both a chance to see how it works before you commit.
+A CrescoPlan opens when a connection request is accepted. It has four parts:
 
-If it is going well, either side can **propose to formalise** it. When the other side accepts, the partnership becomes a CrescoPact, the agreement that sets out how you will work together.
+- **Goals:** what you each need and offer, actions with owners and dates, and measures of success
+- **Revenue:** how revenue is shared
+- **Ledger:** the CrescoLedger of costs, time and revenue
+- **Messages:** your private conversation
 
-You will see a notice when your grower has proposed formalising and is waiting for your answer.
+### How things are agreed
 
-**[CONFIRM: define what a CrescoPact is, say how long a trial lasts, and say what changes when a partnership is formalised.]**
+Either of you can edit the goals or the revenue terms. Each save makes a new version, and it only counts as agreed when you've both agreed the latest one. Earlier versions stay in the history.
+
+### Taking a break
+
+Either of you can ask to pause a CrescoPlan, and it pauses when the other agrees. Messages stay open, and goals, revenue and the ledger are frozen until one of you resumes it. Paused plans don't count towards a subscription.
 
 *Notice shown with this page: This page explains how Crescopus works. It is not legal, tax or financial advice. If it differs from the terms you have agreed to, those terms apply.*
 
-
 ---
 
-## 13. How do I end a partnership?
+## 14. How do I end a partnership?
 
-`ending-a-partnership`  |  tags: ending, clean-break, exit, partnership
+`ending-a-partnership`  |  tags: ending, exit, partnership, withdraw
 
-**In short:** Either side can end a partnership with a clean break. A reason is required, the other side can see it, and some terms carry on afterwards.
+**In short:** Either of you can end it at any time from the Messages tab, with a short reason. You both keep a read-only copy of the plan and ledger.
 
-Either you or your grower can end a partnership with a **clean break**.
+Open the CrescoPlan, go to Messages and choose **End this partnership**. You'll be asked for a short reason, which your grower will see.
 
-### What a clean break involves
+### What happens
 
-- You must give a reason.
-- The other side can see your reason, and it counts towards your track record on Crescopus.
-- Some terms carry on afterwards. In particular, the "non-circumvention tail" stops either side going around Crescopus to carry on the same arrangement elsewhere.
+- Messaging closes, and the plan and ledger can no longer be changed.
+- You both keep read-only access to the plan, its history and the ledger.
 
-**[CONFIRM: say how long the non-circumvention tail lasts.]**
+### Revenue already earned
 
-### What happens to revenue already earned
+Ending a CrescoPlan on Crescopus doesn't settle anything between you. Check the notice period and any buyout in your revenue terms, and agree what is still owed. If you're unsure of your rights, get independent legal advice.
 
-**[CONFIRM: this rule is not yet decided. Do not publish this page until it is, and have the wording checked by a professional.]**
+### Withdrawing your card
 
-### Before you end a partnership
-
-- Talk to your grower first. Many problems are easier to solve by talking.
-- Read the terms of your partnership.
-- If you are unsure of your rights, get independent legal advice.
+If you only want to stop new requests, withdraw your card instead. It disappears from Browse, you choose which partnerships carry on, and you can restore it later.
 
 *Notice shown with this page: This page explains how Crescopus works. It is not legal, tax or financial advice. If it differs from the terms you have agreed to, those terms apply.*
 
-
 ---
 
-## 14. Does Crescopus cost anything?
+## 15. Does Crescopus cost anything?
 
-`costs-and-fees`  |  tags: costs, fees, pricing, free
+`costs-and-fees`  |  tags: costs, fees, pricing, free, subscription, trial
 
-**In short:** Listing and matching are free for now. A platform fee on the ongoing revenue share is planned, separate from the split between you and your grower.
+**In short:** Listing, browsing and connecting are free, and growers never pay. Builders pay a simple subscription for active CrescoPlans after a 30-day free trial. We never take a percentage.
 
-Listing your app and being matched with growers are free for now.
+### Free for everyone
 
-Crescopus plans to charge a **platform fee** on the ongoing revenue share in future. It would be separate from the split between you and your grower, so it would not come out of your grower's share or yours. The planned fee is linked to the revenue a partnership earns, not to an upfront charge.
+Listing your Opus, making a grower card, browsing and sending requests are free. Growers never pay.
 
-**[CONFIRM: check the current position, state the fee once it is set, and say how and when users will be told before any fee applies.]**
+### Builders
+
+The builder covers the CrescoPlan for both people. A 30-day free trial starts with your first CrescoPlan, and no card is needed. After that you choose a subscription by the number of active CrescoPlans: Solo for one, Studio for up to five, or Unlimited. Current prices are on the Pricing page.
+
+- Paused and ended CrescoPlans don't count.
+- If your trial or subscription ends, plans above your limit become read-only. Nothing is deleted.
+- You can cancel at any time, and ask for a refund within 14 days of a payment.
+
+CrescoPlans that a founder builder starts during a founder period are free for the life of the plan.
 
 *Notice shown with this page: This page explains how Crescopus works. It is not legal, tax or financial advice. If it differs from the terms you have agreed to, those terms apply.*
 
-
 ---
 
-## 15. How is Crescopus different from selling my app or hiring a marketer?
+## 16. How is Crescopus different from selling up or hiring a marketer?
 
 `how-crescopus-differs`  |  tags: comparison, alternatives, selling
 
-**In short:** You keep your app and share the upside with a grower, instead of selling it or paying upfront for marketing whether or not it works.
+**In short:** You keep your Opus and share the upside with a grower, instead of selling it or paying upfront for marketing whether or not it works.
 
-### Selling your app
+### Selling
 
-You receive a one-off payment and give up ownership and any future income.
+You usually receive a one-off payment, and give up ownership and future income.
 
 ### Hiring a marketer or agency
 
-You usually pay upfront or on a fixed fee, whether or not the app grows.
+You usually pay a fixed fee, whether or not sales grow.
 
-### A Crescopus partnership
+### A CrescoPlan
 
-You keep your app, and your grower is rewarded through a share of the revenue their work brings in. Both of you have a reason to see the app succeed.
+You keep your Opus, and your grower is rewarded through a share of the revenue you agree. You both have a reason to see it succeed.
 
 ### The trade-offs
 
-- You give up part of the future revenue from the stream your grower works on
-- If the app does not grow, your grower may earn little, so choose someone you trust to stay committed
+- You give up part of your future revenue, on the terms you agree
+- If sales don't grow, your grower may earn little, so choose someone who will stay committed
 - It is an ongoing working relationship, not a one-off transaction
-
 
 ---
 
-## 16. Who can I contact if I need help?
+## 17. Who can I contact if I need help?
 
-`getting-help`  |  tags: start, help, support, contact
+`getting-help`  |  tags: start, help, support, contact, dispute
 
-**In short:** For questions about using Crescopus, contact support. For legal, tax or money disputes, get independent professional advice.
+**In short:** Email info@crescodigo.com for help with Crescopus. For disagreements, start with a query or dispute in the ledger. For legal, tax or money questions, get professional advice.
 
 ### Questions about using Crescopus
 
-Contact our support team. **[CONFIRM: add the support email address or contact page.]**
+Email info@crescodigo.com.
 
 ### Disagreements with your grower
 
-Start by talking inside the partnership messages. **[CONFIRM: say whether Crescopus helps to resolve disagreements, and how.]**
+Start by talking in Messages. If it's about a ledger entry, use **Query** for a quick question or **Raise a dispute** to set out both sides and agree a fix. Either of you can ask the CrescoGuide, an AI tool, for a neutral summary. It is advisory only and may contain mistakes. Crescopus doesn't decide disputes.
 
 ### Legal, tax or financial questions
 
-Crescopus cannot give legal, tax or financial advice. If you have a dispute about money, a contract or your rights, please get independent professional advice.
-
-This guide only shows information that has been written and approved by Crescopus, so it cannot answer everything.
+Crescopus cannot give legal, tax or financial advice. Please ask an independent professional.
 
 *Notice shown with this page: This page explains how Crescopus works. It is not legal, tax or financial advice. If it differs from the terms you have agreed to, those terms apply.*

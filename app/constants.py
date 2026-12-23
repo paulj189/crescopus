@@ -67,6 +67,10 @@ SUPPORT_TAGS = [
     ("creative_assets", "Creative assets"),
 ]
 
+# Switched off for new choices, but still labelled on cards that already have them.
+# Equity: offering it may be regulated in the UK, so it stays off without legal advice.
+RETIRED_TAGS = {"equity"}
+
 TAG_LABELS = dict(GROWTH_TAGS + SUPPORT_TAGS)
 
 # Which vocabulary each side's Needs / Offers use.
