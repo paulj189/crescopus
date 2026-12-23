@@ -3,7 +3,7 @@ from flask import Blueprint, render_template
 
 legal_bp = Blueprint("legal", __name__)
 
-LAST_UPDATED = "22 December 2026"
+LAST_UPDATED = "23 December 2026"
 CONTACT_EMAIL = "info@crescodigo.com"
 CONTACT_PHONE = "+44 7380 721039"
 # Change-of-mind refund window. Paddle requires 14 to 90 days.
