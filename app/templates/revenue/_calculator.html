@@ -1,6 +1,7 @@
 {# Live revenue calculator. Needs: builder, grower, symbol, terms (used when there's no wizard form on the page). #}
 <section class="cu-panel rv-calc" id="rv-calc"
          data-symbol="{{ symbol }}" data-builder="{{ builder.full_name }}" data-grower="{{ grower.full_name }}"
+         data-title="{{ listing.title }}" data-words='{{ words | tojson }}' data-kind="{{ kind }}"
          data-terms='{{ terms | tojson }}'>
   <div class="cu-panel-row">
     <h2 class="cu-section-label">Calculator</h2>
@@ -8,9 +9,10 @@
   </div>
 
   <div class="rv-field">
-    <label for="rv-rev">What customers pay</label>
+    <label for="rv-rev" id="rv-rev-label">What customers pay</label>
     <div class="rv-row"><input type="range" id="rv-rev" min="0" max="20000" step="100" value="2400"><output class="rv-big" id="rv-rev-out"></output></div>
   </div>
+  {% if kind == "app" %}
   <div class="rv-field">
     <span class="rv-label">Where they pay (%)</span>
     <div class="rv-mix">
@@ -19,14 +21,19 @@
       <div><label for="rv-web">Web</label><input type="number" id="rv-web" min="0" max="100" value="15" inputmode="numeric"></div>
     </div>
   </div>
+  {% endif %}
   <div class="rv-mix rv-mix-2">
+    {% if kind == "app" %}
     <div><label for="rv-fee">Store fee</label>
       <select id="rv-fee"><option value="15" selected>15% (small business)</option><option value="30">30% (standard)</option></select></div>
+    {% else %}
+    <div><label for="rv-fee">Fees %</label><input type="number" id="rv-fee" min="0" max="60" step="0.5" value="{{ words.fee_pct }}" inputmode="decimal"></div>
+    {% endif %}
     <div><label for="rv-refund">Refunds %</label><input type="number" id="rv-refund" min="0" max="50" step="0.5" value="2" inputmode="decimal"></div>
   </div>
   <div class="rv-field" id="rv-costs-wrap" hidden>
-    <label for="rv-costs">Running costs per month</label>
-    <input type="number" id="rv-costs" min="0" step="10" value="300" inputmode="numeric">
+    <label for="rv-costs">Costs per month ({{ words.costs }})</label>
+    <input type="number" id="rv-costs" min="0" step="10" value="{{ words.cost }}" inputmode="numeric">
   </div>
 
   <div class="rv-bar" id="rv-bar" role="img" aria-label="Where each month's revenue goes"></div>
@@ -43,6 +50,6 @@
   </div>
   <svg class="rv-spark" id="rv-spark" viewBox="0 0 340 120" role="img" aria-label="Twelve month projection"></svg>
   <p class="cu-small cu-muted" id="rv-year"></p>
-  <p class="cu-small cu-muted">Uses Apple and Google's fee rates and about 2.9% for web payments. Real figures come from your RevenueCat or store reports.</p>
+  <p class="cu-small cu-muted">{% if kind == "app" %}Uses Apple and Google's fee rates and about 2.9% for web payments.{% else %}Change the fees and costs to match yours.{% endif %} Real figures are the ones you both confirm in the CrescoLedger.</p>
 </section>
 <script src="{{ url_for('static', filename='js/revenue.js') }}"></script>

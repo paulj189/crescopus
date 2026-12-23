@@ -23,35 +23,52 @@
 
 <div class="cu-plan-layout">
   <div class="cu-plan-main">
-    <form method="POST" id="rv-wizard" class="rv-form cu-panel" {% if request.method == "POST" %}data-start-step="4"{% endif %}>
+    <form method="POST" id="rv-wizard" class="rv-form cu-panel" {% if request.method == "POST" %}data-start-step="{{ start_step | default(4) }}"{% endif %}>
       <input type="hidden" name="base_version" value="{{ base_version }}">
 
       <section class="rv-step">
         <p class="rv-eyebrow">Step 1 of 5</p>
+        <h2>Which revenue is shared?</h2>
+        <p class="rv-lead">Agree this first. It decides which sales count at all.</p>
+        <fieldset class="rv-opts">
+          <legend class="cu-sr">Which revenue is shared</legend>
+          {% for key, (title, desc) in scopes.items() %}
+          <label class="rv-opt"><input type="radio" name="scope" value="{{ key }}" {% if t.scope == key %}checked{% endif %}>
+            <span><b>{{ title }}{% if key == suggested.scope %}<span class="rv-tag">Suggested</span>{% endif %}</b><small>{{ desc }}</small></span></label>
+          {% endfor %}
+        </fieldset>
+        <div class="rv-box" data-scope="baseline">
+          <div class="rv-field"><label for="rv-baseline">Baseline per month ({{ symbol or currency }})</label><input type="number" id="rv-baseline" name="baseline" min="0" step="1" value="{{ t.baseline or '' }}" placeholder="For example 2000"></div>
+          <p class="rv-hint">Usually the average of the last 6 to 12 months. It's measured the same way as the share: before fees, after fees or as profit, whichever you choose below.</p>
+        </div>
+        <div class="rv-box" data-scope="introduced">
+          <div class="rv-field"><label for="rv-intro">How you'll know {{ grower.full_name }} brought in a sale</label><input type="text" id="rv-intro" name="intro_how" maxlength="300" value="{{ t.intro_how }}" placeholder="For example a discount code, a tracked link or a list of named customers"></div>
+          <p class="rv-hint">Say whether repeat purchases from those customers count, and for how long.</p>
+        </div>
         <h2>What is {{ grower.full_name }}'s share taken from?</h2>
-        <p class="rv-lead">This decides which number the percentage applies to each month. Apple and Google keep their fee before paying {{ builder.full_name }}, so the choice makes a real difference.</p>
+        <p class="rv-lead">This decides which number the percentage applies to each month. {% if kind == "app" %}Apple and Google keep their fee before paying {{ builder.full_name }}, so the choice makes a real difference.{% else %}Costs here usually means {{ words.costs }}, so the choice makes a real difference.{% endif %}</p>
         <fieldset class="rv-opts">
           <legend class="cu-sr">Share basis</legend>
           {% for key, (title, desc) in bases.items() %}
           <label class="rv-opt"><input type="radio" name="basis" value="{{ key }}" {% if t.basis == key %}checked{% endif %}>
-            <span><b>{{ title }}{% if key == "net" %}<span class="rv-tag">Recommended</span>{% endif %}</b><small>{{ desc }}</small></span></label>
+            <span><b>{{ title }}{% if key == suggested.basis %}<span class="rv-tag">Suggested</span>{% endif %}</b><small>{{ desc }}</small></span></label>
           {% endfor %}
         </fieldset>
-        <p class="rv-hint">Sales tax and VAT are never shared. The stores collect and pay them before anything reaches {{ builder.full_name }}.</p>
+        <p class="rv-hint">Sales tax and VAT are never shared. {% if kind == "app" %}The stores collect and pay them before anything reaches {{ builder.full_name }}.{% else %}Leave them out of the figures you share.{% endif %}</p>
         <div class="rv-nav"><span></span><button class="cu-btn cu-btn-primary" type="button" data-step-go="1">Next</button></div>
       </section>
 
       <section class="rv-step">
         <p class="rv-eyebrow">Step 2 of 5</p>
         <h2>How much does {{ grower.full_name }} receive?</h2>
-        <p class="rv-lead">Revenue shares of 15–35% of net revenue are common for marketing partnerships. Move the slider and watch the calculator.</p>
+        <p class="rv-lead">Move the slider and watch the calculator.</p>
         <div class="rv-field">
           <label for="rv-share">{{ grower.full_name }}'s share</label>
           <div class="rv-row"><input type="range" id="rv-share" name="share" min="1" max="60" step="1" value="{{ t.share }}"><output class="rv-big" id="rv-share-out">{{ t.share }}%</output></div>
         </div>
         <label class="cu-check"><input type="checkbox" name="tiers" value="1" {% if t.tiers %}checked{% endif %}> Use a lower rate above a monthly amount</label>
         <div class="rv-box" id="rv-tier-box">
-          <p class="rv-hint">Keeps the deal fair if the app takes off. {{ grower.full_name }} gets <span id="rv-tier-share">{{ t.share }}%</span> up to the threshold, then a lower rate on everything above it.</p>
+          <p class="rv-hint">Keeps the deal fair if things take off. {{ grower.full_name }} gets <span id="rv-tier-share">{{ t.share }}%</span> up to the threshold, then a lower rate on everything above it.</p>
           <div class="rv-two">
             <div class="rv-field"><label for="rv-tier-at">Threshold per month ({{ symbol or currency }})</label><input type="number" id="rv-tier-at" name="tier_at" min="0" step="500" value="{{ t.tier_at }}"></div>
             <div class="rv-field"><label for="rv-share2">Rate above it (%)</label><input type="number" id="rv-share2" name="share2" min="0" max="100" value="{{ t.share2 }}"></div>
@@ -65,12 +82,14 @@
         <h2>When and how is {{ grower.full_name }} paid?</h2>
         <p class="rv-lead">{{ builder.full_name }} pays {{ grower.full_name }} directly by bank transfer, PayPal or similar. Crescopus never holds or moves the money.</p>
         <div class="rv-two">
-          <div class="rv-field"><label for="rv-freq">Statement</label>
+          <div class="rv-field"><label for="rv-freq">Settle up</label>
             <select id="rv-freq" name="freq">{% for k, v in freqs.items() %}<option value="{{ k }}" {% if t.freq == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
-          <div class="rv-field"><label for="rv-due">Pay within (days of the store payout)</label><input type="number" id="rv-due" name="due_days" min="1" max="90" value="{{ t.due_days }}"></div>
+          <div class="rv-field"><label for="rv-due">Pay within (days of {{ "the store payout" if kind == "app" else "receiving the money" }})</label><input type="number" id="rv-due" name="due_days" min="1" max="90" value="{{ t.due_days }}"></div>
           <div class="rv-field"><label for="rv-min">Minimum payment ({{ symbol or currency }})</label><input type="number" id="rv-min" name="min_payout" min="0" step="5" value="{{ t.min_payout }}"></div>
         </div>
-        <p class="rv-hint">Apple and Google pay about 30–45 days after the end of each month. Payments follow the money actually received, so {{ builder.full_name }} is never asked to pay a share before it arrives.</p>
+        <p class="rv-hint">{% if kind == "app" %}Apple and Google pay some time after the end of each month. {% endif %}Payments follow the money actually received, so {{ builder.full_name }} is never asked to pay a share before it arrives.</p>
+        <div class="rv-field"><label for="rv-evidence">Evidence {{ builder.full_name }} shares each time</label><input type="text" id="rv-evidence" name="evidence" maxlength="300" value="{{ t.evidence }}" placeholder="For example a monthly sales report"></div>
+        <p class="rv-hint">Add a link to it on each revenue entry in the CrescoLedger. {{ grower.full_name }} can check it before confirming.</p>
         <fieldset class="rv-opts">
           <legend class="rv-legend-title">Refunds after a payment</legend>
           {% for key, (title, desc) in refund_opts.items() %}
@@ -97,7 +116,7 @@
             <div class="rv-row"><input type="range" id="rv-mult" name="buy_mult" min="1" max="4" step="0.5" value="{{ t.buy_mult }}"><output class="rv-big" id="rv-mult-out">{{ t.buy_mult }}×</output></div></div>
           <p class="rv-hint">At the calculator's projection that's about <b id="rv-buyout-est"></b>.</p>
         </div>
-        <label class="cu-check"><input type="checkbox" name="rofr" value="1" {% if t.rofr %}checked{% endif %}> {{ grower.full_name }} gets first refusal if {{ builder.full_name }} sells the app</label>
+        <label class="cu-check"><input type="checkbox" name="rofr" value="1" {% if t.rofr %}checked{% endif %}> {{ grower.full_name }} gets first refusal if {{ builder.full_name }} sells {{ listing.title }}</label>
         <div class="rv-nav"><button class="cu-btn cu-btn-secondary" type="button" data-step-go="-1">Back</button><button class="cu-btn cu-btn-primary" type="button" data-step-go="1">Next</button></div>
       </section>
 
@@ -108,7 +127,7 @@
         <p class="cu-small"><b>Example month:</b> <span id="rv-example"></span></p>
         <div class="rv-nomoney">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
-          <span>Crescopus never holds or moves money. Revenue stays in {{ builder.full_name }}'s own store and payment accounts, and {{ builder.full_name }} pays {{ grower.full_name }} directly.</span>
+          <span>Crescopus never holds or moves money. Revenue stays in {{ builder.full_name }}'s own accounts, and {{ builder.full_name }} pays {{ grower.full_name }} directly.</span>
         </div>
         <label class="cu-check cu-check-top"><input type="checkbox" name="confirm" value="1" required>
           <span>I agree to these revenue terms. They're an agreement between {{ builder.full_name }} and {{ grower.full_name }}; Crescopus isn't a party to it.</span></label>

@@ -185,7 +185,7 @@
       {% if ai.can_use and summaries_left_here %}
         <form method="POST" action="{{ url_for('ledger.dispute_summary', partnership_id=partnership.id, dispute_id=dispute.id) }}" class="cu-dp-ai-form">
           <label class="cu-wd-consent"><input type="checkbox" name="consent" value="1">
-            <span>I understand the CrescoGuide is an AI tool and its summary may contain mistakes. It isn't legal, financial, accounting or other professional advice, and Crescopus accepts no liability for it or for anything done in reliance on it. What we've written here is sent to Claude (by Anthropic), which powers the CrescoGuide, to create it.</span></label>
+            <span>I understand the CrescoGuide is an AI tool and its summary may contain mistakes. It isn't legal, financial, accounting or other professional advice, and Crescopus accepts no liability for it or for anything done in reliance on it. What we've written here, the disputed entries, our plan and our revenue terms are sent to Claude (by Anthropic), which powers the CrescoGuide, to create it.</span></label>
           <button type="submit" class="cu-btn cu-btn-primary cu-btn-sm">Ask the CrescoGuide</button>
         </form>
         <p class="cu-small cu-muted">{% if ai.premium %}Included with Premium.{% else %}Free trial: {{ ai.left }} of {{ ai.free }} summaries left.{% endif %}</p>
