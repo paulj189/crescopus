@@ -1,7 +1,7 @@
-"""Browse: card grid for Builders & apps and for Growers, plus the profile popups.
+"""Browse: card grid for Builders & Opuses and for Growers, plus the profile popups.
 
 Each card opens a popup. The popup is the same HTML as the full-page view
-(/browse/app/<id> or /browse/grower/<id>), fetched with ?partial=1, so the
+(/browse/opus/<id> or /browse/grower/<id>), fetched with ?partial=1, so the
 links still work without JavaScript and can be shared or bookmarked.
 """
 import re
@@ -15,7 +15,7 @@ from app.utils import (
     clean_list_html, clean_pitch_html, tags_from_form,
 )
 from app.constants import ACTIVE_STATUSES, OPEN_STATUSES, VERIFICATION_LABELS
-from app import tags
+from app import listing_types, tags
 
 browse_bp = Blueprint("browse", __name__, url_prefix="/browse")
 
@@ -59,8 +59,16 @@ def _short(text, limit=140):
 
 # ---------- browse grid ----------
 
+def _live_types(supabase, chosen=()):
+    """[(type, label)] for the type filter: only types with something listed, so nobody
+    filters down to an empty page, plus any already ticked. Empty if there's no choice to make."""
+    rows = supabase.table("listings").select("listing_type").is_("withdrawn_at", "null").execute().data
+    live = {listing_types.type_of(r) for r in rows} | set(chosen)
+    return [(t, label) for t, label in listing_types.LISTING_TYPES if t in live] if len(live) > 1 else []
+
+
 def active_plan_counts(listing_ids):
-    """How many active CrescoPlans each app has. Partnerships are private to the two partners
+    """How many active CrescoPlans each listing has. Partnerships are private to the two partners
     (RLS), so this reads only listing_id and status with the server's own key and returns
     counts, never who the partners are. Paused and ended plans aren't counted."""
     if not listing_ids:
@@ -107,15 +115,20 @@ def index():
     offer_slugs = {s for s, _ in offers_options}
     needs = [n for n in request.args.getlist("need") if n in need_slugs]
     offers = [o for o in request.args.getlist("offer") if o in offer_slugs]
+    types = [t for t in request.args.getlist("type") if t in listing_types.TYPE_LABELS] if tab == "builders" else []
 
     supabase = get_supabase()
     verified_ids = get_id_verified_ids(supabase) if verified_only else None
+
+    type_options = _live_types(supabase, types) if tab == "builders" else []
 
     cards = []
     if not (verified_only and not verified_ids):
         if tab == "builders":
             query = (supabase.table("listings").select("*, profiles(id, full_name, hero_image_url)")
                      .is_("withdrawn_at", "null"))
+            if types:
+                query = query.in_("listing_type", types)
             if verified_ids is not None:
                 query = query.in_("developer_id", verified_ids)
             if needs:
@@ -131,6 +144,7 @@ def index():
                 builder = r.get("profiles") or {}
                 cards.append({
                     "name": r["title"],
+                    "type": listing_types.type_label(r),
                     "by": f"Builder · {builder.get('full_name') or 'Unknown'}",
                     "pitch": _short(r.get("tagline") or r.get("description")),
                     "image": r.get("hero_image_url"),
@@ -172,7 +186,7 @@ def index():
     return render_template(
         "browse/index.html",
         tab=tab, q=q, verified_only=verified_only,
-        needs=needs, offers=offers,
+        needs=needs, offers=offers, types=types, type_options=type_options,
         needs_options=needs_options, offers_options=offers_options,
         cards=cards, tabs=tabs,
     )
@@ -187,15 +201,15 @@ def _render_detail(partial_template, **ctx):
 
 
 def other_apps(supabase, listing):
-    """The builder's other live apps, newest first, for "Other apps by this builder"."""
-    rows = (supabase.table("listings").select("id,title,tagline,hero_image_url")
+    """The builder's other live listings, newest first, for "More from this builder"."""
+    rows = (supabase.table("listings").select("id,title,tagline,hero_image_url,listing_type")
             .eq("developer_id", listing["developer_id"]).is_("withdrawn_at", "null")
             .order("created_at", desc=True).limit(12).execute().data)
     return [dict(r, initials=_initials(r["title"]), tint=_tint(r["id"])) for r in rows if r["id"] != listing["id"]]
 
 
 def _founder_badge(profile_id, column):
-    """["Founder member"] for founders, else []. column is "founder" on a builder's app cards
+    """["Founder member"] for founders, else []. column is "founder" on a builder's cards
     and "grower_founder" on a grower's card (both on billing_accounts)."""
     try:
         from app import billing
@@ -205,8 +219,8 @@ def _founder_badge(profile_id, column):
 
 
 def app_card(supabase, listing_id):
-    """Everything the app card shows (the app, its builder, badges and other apps), or None."""
-    # One round trip: the app, its builder and the builder's badges together.
+    """Everything an Opus's card shows (the Opus, its builder, badges and other listings), or None."""
+    # One round trip: the Opus, its builder and the builder's badges together.
     rows = (supabase.table("listings")
             .select("*, profiles(*, profile_verifications(kind))")
             .eq("id", listing_id).execute().data)
@@ -245,6 +259,15 @@ def grower_card(supabase, grower_id):
 
 
 @browse_bp.route("/app/<listing_id>")
+@browse_bp.route("/app/<listing_id>/<any(edit, withdraw):page>")
+def old_app_link(listing_id, page=None):
+    """Links from when every listing was an app. Shared and bookmarked ones still work."""
+    endpoint = {"edit": "browse.edit_app_card", "withdraw": "browse.withdraw_app_card"}.get(page, "browse.app_detail")
+    partial = "1" if _wants_partial() else None
+    return redirect(url_for(endpoint, listing_id=listing_id, partial=partial), code=301)
+
+
+@browse_bp.route("/opus/<listing_id>")
 def app_detail(listing_id):
     supabase = get_supabase()
     ctx = app_card(supabase, listing_id)
@@ -318,10 +341,7 @@ def grower_detail(grower_id):
 
 # ---------- Edit card (owner only) ----------
 # One editor laid out like the popup, with a live preview of the browse card.
-# Growers edit their own card; builders edit one card per app.
-
-PLATFORMS = [("web", "Web"), ("ios", "iOS"), ("android", "Android"), ("multi", "Multiple")]
-
+# Growers edit their own card; builders edit one card per Opus.
 
 UPLOAD_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 UPLOAD_MAX_BYTES = 2 * 1024 * 1024
@@ -385,7 +405,7 @@ def _clean_url(url):
 @browse_bp.route("/card/edit", methods=["GET", "POST"])
 @login_required
 def edit_my_card():
-    """A grower's own card. Builders are sent to their app cards instead."""
+    """A grower's own card. Builders are sent to their Opus cards instead."""
     profile = current_profile()
     if not profile:
         abort(403)
@@ -395,7 +415,7 @@ def edit_my_card():
                 .order("created_at", desc=True).limit(1).execute().data)
         if apps:
             return redirect(url_for("browse.edit_app_card", listing_id=apps[0]["id"]))
-        flash("Your card is made from an app listing. List your app to create one.", "success")
+        flash("Your card is made when you list your Opus: an app, product, service or business.", "success")
         return redirect(url_for("listings.new"))
 
     if request.method == "POST":
@@ -433,14 +453,14 @@ def edit_my_card():
     )
 
 
-@browse_bp.route("/app/<listing_id>/edit", methods=["GET", "POST"])
+@browse_bp.route("/opus/<listing_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_app_card(listing_id):
     profile = current_profile()
     supabase = get_supabase()
     rows = supabase.table("listings").select("*").eq("id", listing_id).execute().data
     if not rows or not profile or rows[0]["developer_id"] != profile["id"]:
-        flash("Only the app's builder can edit its card.", "error")
+        flash("Only the builder of this Opus can edit its card.", "error")
         return redirect(url_for("browse.index"))
     listing = rows[0]
 
@@ -448,7 +468,7 @@ def edit_app_card(listing_id):
         name = (request.form.get("full_name") or "").strip()
         title = (request.form.get("title") or "").strip()
         if not name or not title:
-            flash("Please add your name and the app's name.", "error")
+            flash("Please add your name and your Opus's name.", "error")
             return redirect(url_for("browse.edit_app_card", listing_id=listing_id))
         supabase.table("profiles").update({
             "full_name": name[:120],
@@ -462,30 +482,32 @@ def edit_app_card(listing_id):
             store_urls["website"] = app_url
         else:
             store_urls.pop("website", None)
-        platform = request.form.get("platform") or listing.get("platform")
+        kind = request.form.get("listing_type")
+        if kind not in listing_types.TYPE_LABELS:
+            kind = listing_types.type_of(listing)
         supabase.table("listings").update({
             "title": title[:120],
             "tagline": (request.form.get("tagline") or "").strip()[:160] or None,
             "category": (request.form.get("category") or "").strip()[:60] or None,
-            "platform": platform,
+            **listing_types.fields_from_form(request.form, kind, platform=listing.get("platform")),
             "hero_image_url": _clean_url(request.form.get("app_image_url")),
             "pitch_html": clean_pitch_html(request.form.get("app_pitch_html")),
             "store_urls": store_urls,
             "needs_html": clean_list_html(request.form.get("needs_html")),
             "offers_html": clean_list_html(request.form.get("offers_html")),
-            "needs_tags": tags_from_form(request.form, "needs_tags", tags.all_slugs("growth")),
+            "needs_tags": listing_types.allowed_tags(
+                tags_from_form(request.form, "needs_tags", tags.all_slugs("growth")), kind),
             "offers_tags": tags_from_form(request.form, "offers_tags", tags.all_slugs("support")),
-            "revenuecat_project_key": (request.form.get("revenuecat_project_key") or "").strip() or None,
         }).eq("id", listing_id).execute()
         flash("Card saved.", "success")
         return redirect(url_for("browse.edit_app_card", listing_id=listing_id))
 
     badges = get_verifications(supabase, [profile["id"]]).get(profile["id"], set())
-    platforms = list(PLATFORMS)
-    if listing.get("platform") and listing["platform"] not in dict(PLATFORMS):
+    platforms = list(listing_types.PLATFORMS)
+    if listing.get("platform") and listing["platform"] not in dict(platforms):
         platforms.insert(0, (listing["platform"], listing["platform"]))
     return render_template(
-        "browse/edit_card.html", kind="app",
+        "browse/edit_card.html", kind="app", type_only_tags=listing_types.TYPE_ONLY_TAGS,
         person=profile, listing=listing, platforms=platforms,
         app_url=(listing.get("store_urls") or {}).get("website", ""),
         needs_options=tags.builder_needs(keep=listing.get("needs_tags")),
@@ -530,7 +552,7 @@ def _card_situation(supabase, profile, listing=None):
     for p in active:
         other = p["developer_id"] if p["grower_id"] == profile["id"] else p["grower_id"]
         p["with"] = names.get(other) or "your partner"
-        p["title"] = listing["title"] if listing else titles.get(p["listing_id"], "an app")
+        p["title"] = listing["title"] if listing else titles.get(p["listing_id"], "an Opus")
     return {"active": active,
             "pending": sum(1 for r in reqs if r["status"] == "pending"),
             "has_history": bool(parts or reqs)}
@@ -561,14 +583,14 @@ def _do_withdraw(supabase, situation, listing_id, back_url):
     return redirect(back_url)
 
 
-@browse_bp.route("/app/<listing_id>/withdraw", methods=["GET", "POST"])
+@browse_bp.route("/opus/<listing_id>/withdraw", methods=["GET", "POST"])
 @login_required
 def withdraw_app_card(listing_id):
     profile = current_profile()
     supabase = get_supabase()
     rows = supabase.table("listings").select("*").eq("id", listing_id).execute().data
     if not rows or not profile or rows[0]["developer_id"] != profile["id"]:
-        flash("Only the app's builder can withdraw or delete its card.", "error")
+        flash("Only the builder of this Opus can withdraw or delete its card.", "error")
         return redirect(url_for("dashboard.index"))
     listing = rows[0]
     situation = _card_situation(supabase, profile, listing)
@@ -595,7 +617,7 @@ def withdraw_app_card(listing_id):
 def withdraw_my_card():
     profile = current_profile()
     if not profile or not profile.get("is_grower"):
-        flash("Builders withdraw each app card from the card's own page.", "error")
+        flash("Builders withdraw each card from the card's own page.", "error")
         return redirect(url_for("dashboard.index"))
     supabase = get_supabase()
     situation = _card_situation(supabase, profile)
@@ -607,7 +629,7 @@ def withdraw_my_card():
                            card_name=profile.get("full_name") or "your card", **situation)
 
 
-@browse_bp.route("/app/<listing_id>/restore", methods=["POST"])
+@browse_bp.route("/opus/<listing_id>/restore", methods=["POST"])
 @login_required
 def restore_app_card(listing_id):
     try:

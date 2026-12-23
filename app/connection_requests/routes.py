@@ -10,7 +10,7 @@ connection_requests_bp = Blueprint(
 
 
 def connection_state(supabase, listing_id, grower_id, viewer_id):
-    """Where this grower and this app stand, from the viewer's side:
+    """Where this grower and this Opus stand, from the viewer's side:
     open (a live partnership), sent (the viewer's request is waiting),
     incoming (the other person's request is waiting for the viewer) or connect."""
     live = (supabase.table("partnerships").select("id")
@@ -41,7 +41,7 @@ def _already_connected(state, listing, grower=None):
 
 
 def _insert_request(supabase, row):
-    """Save a new pending request. False if one is already pending for this app and grower
+    """Save a new pending request. False if one is already pending for this Opus and grower
     (sql/migration_attention_emails.sql allows only one, so a double-click can't send two)."""
     try:
         supabase.table("connection_requests").insert(row).execute()
@@ -64,7 +64,7 @@ def new_from_listing(listing_id):
     supabase = get_supabase()
     listing = supabase.table("listings").select("*").eq("id", listing_id).single().execute().data
     if listing.get("withdrawn_at"):
-        flash("This app has been withdrawn from Crescopus, so it isn't taking new connections.", "error")
+        flash("This Opus has been withdrawn from Crescopus, so it isn't taking new connections.", "error")
         return redirect(url_for("browse.index"))
     if profile.get("grower_withdrawn_at"):
         flash("Your card is withdrawn. Restore it from your dashboard to send connection requests.", "error")
@@ -108,7 +108,7 @@ def new_from_grower(grower_id, listing_id):
 
     grower = supabase.table("profiles").select("*").eq("id", grower_id).single().execute().data
     if listing.get("withdrawn_at"):
-        flash("That app card is withdrawn. Restore it from your dashboard to send connection requests about it.", "error")
+        flash("That card is withdrawn. Restore it from your dashboard to send connection requests about it.", "error")
         return redirect(url_for("dashboard.index"))
     if grower.get("grower_withdrawn_at"):
         flash("This grower has withdrawn their card from Crescopus, so they aren't taking new connections.", "error")
@@ -158,7 +158,7 @@ def respond(request_id):
         flash(f"{sender['full_name']} withdrew this request.", "error")
         return redirect(url_for("dashboard.index"))
 
-    # The sender's full card on the page: a grower's own card, or the builder's app card.
+    # The sender's full card on the page: a grower's own card, or the builder's Opus card.
     from app.browse.routes import app_card, grower_card
     from_grower = req["initiated_by"] == req["grower_id"]
     card = grower_card(supabase, req["grower_id"]) if from_grower else app_card(supabase, req["listing_id"])

@@ -16,14 +16,14 @@
     <p>Your photo, summary, About, Needs and Offers are edited on your card.</p>
     <a class="cu-btn cu-btn-primary" href="{{ url_for('browse.edit_my_card') }}">Edit card</a>
   {% elif my_apps %}
-    <p>Each app you list has its own card, with your photo, the app, Needs and Offers.</p>
+    <p>Each Opus you list has its own card, with your photo, the Opus, Needs and Offers.</p>
     {% for app in my_apps %}
       <a class="cu-btn cu-btn-secondary" href="{{ url_for('browse.edit_app_card', listing_id=app.id) }}">Edit card: {{ app.title }}</a>
     {% endfor %}
-    <a class="cu-link-btn" href="{{ url_for('listings.new') }}">List another app</a>
+    <a class="cu-link-btn" href="{{ url_for('listings.new') }}">List another Opus</a>
   {% else %}
-    <p>Your card is created when you list your first app.</p>
-    <a class="cu-btn cu-btn-primary" href="{{ url_for('listings.new') }}">List your app</a>
+    <p>Your card is created when you list your first Opus.</p>
+    <a class="cu-btn cu-btn-primary" href="{{ url_for('listings.new') }}">List your Opus</a>
   {% endif %}
 </section>
 

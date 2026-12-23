@@ -116,7 +116,7 @@ def _load(partnership_id):
     me_role = "builder" if profile["id"] == partnership["developer_id"] else "grower"
     return {
         "profile": profile, "partnership": partnership, "plan": plan,
-        "listing": partnership.get("listings") or {"title": "Your app"},
+        "listing": partnership.get("listings") or {"title": "Your Opus"},
         "builder": builder, "grower": grower,
         "builder_agreed": agreed(partnership["developer_id"]),
         "grower_agreed": agreed(partnership["grower_id"]),
@@ -174,7 +174,7 @@ def plan_summaries(supabase, profile):
         else:
             state = ("draft", "Draft")
         items.append({
-            "id": p["id"], "title": (p.get("listings") or {}).get("title", "App"),
+            "id": p["id"], "title": (p.get("listings") or {}).get("title", "Opus"),
             "with": names.get(other_id, "Partner"),
             "with_role": "Grower" if p["developer_id"] == profile["id"] else "Builder",
             "version": plan["version"], "updated_at": plan.get("updated_at"), "state": state,

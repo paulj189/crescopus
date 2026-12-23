@@ -26,7 +26,7 @@
 
 {% macro measure_row(m) -%}
 <div class="cu-edit-row cu-edit-row-measures" data-row>
-  <div class="cu-field cu-field-wide"><label>Measure</label><input type="text" name="measure_name" value="{{ m.measure or '' }}" maxlength="200" placeholder="For example monthly downloads"></div>
+  <div class="cu-field cu-field-wide"><label>Measure</label><input type="text" name="measure_name" value="{{ m.measure or '' }}" maxlength="200" placeholder="For example monthly sales or downloads"></div>
   <div class="cu-field"><label>Target</label><input type="text" name="measure_target" value="{{ m.target or '' }}" maxlength="120"></div>
   <div class="cu-field"><label>Evidence</label><input type="text" name="measure_evidence" value="{{ m.evidence or '' }}" maxlength="120" placeholder="Where it's checked"></div>
   <div class="cu-field"><label>Review</label><input type="date" name="measure_review" value="{{ (m.review_date or '')[:10] }}"></div>

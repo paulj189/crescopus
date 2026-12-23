@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "browse/_macros.html" import verified_icon %}
+{% from "listings/_type_fields.html" import type_picker, type_fields with context %}
 {% block title %}Edit card — Crescopus{% endblock %}
 {% block main_class %}app-main-wide{% endblock %}
 
@@ -24,7 +25,7 @@
 {% macro tag_checks(name, options, selected, kind) -%}
 <div class="cu-check-grid">
   {% for slug, label in options %}
-    <label class="cu-check"><input type="checkbox" name="{{ name }}" value="{{ slug }}" data-tag-kind="{{ kind }}" {% if slug in (selected or []) %}checked{% endif %}> {{ label }}</label>
+    <label class="cu-check"{% if kind == "needs" and slug in (type_only_tags or {}) %} data-types="{{ type_only_tags[slug] }}"{% endif %}><input type="checkbox" name="{{ name }}" value="{{ slug }}" data-tag-kind="{{ kind }}" {% if slug in (selected or []) %}checked{% endif %}> {{ label }}</label>
   {% endfor %}
 </div>
 {%- endmacro %}
@@ -39,7 +40,7 @@
 <form method="POST" class="cu-editor" id="cu-card-form" data-kind="{{ kind }}">
   <div class="cu-editor-head">
     <div>
-      <span class="cu-role {{ 'cu-role-builder' if is_app else 'cu-role-grower' }}">{{ "Builder · app card" if is_app else "Grower card" }}</span>
+      <span class="cu-role {{ 'cu-role-builder' if is_app else 'cu-role-grower' }}">{{ "Builder · Opus card" if is_app else "Grower card" }}</span>
       <h1>Edit card</h1>
     </div>
     <div class="cu-editor-head-actions">
@@ -61,6 +62,7 @@
             <span class="cu-card-name"><span data-preview="name">{{ card_name }}</span>{% if id_verified %} {{ verified_icon() }}{% endif %}</span>
             <span class="cu-card-by" data-preview="by">{{ ("Builder · " ~ person.full_name) if is_app else "Grower" }}</span>
           </div>
+          {% if is_app %}<span class="cu-type-badge" data-preview="type">{{ listing | type_label }}</span>{% endif %}
         </div>
         <p class="cu-card-pitch" data-preview="pitch">{{ card_line or "" }}</p>
         <div class="cu-card-tags" data-preview="tags"></div>
@@ -94,20 +96,21 @@
         </div>
       </section>
 
-      {# ---- the app (builders) ---- #}
+      {# ---- the Opus (builders) ---- #}
       {% if is_app %}
       <section class="cu-edit-panel">
-        <h2 class="cu-section-label cu-offers-ink">My app</h2>
+        <h2 class="cu-section-label cu-offers-ink">My Opus</h2>
+        {{ type_picker(listing | type_of) }}
         {{ image_picker("app_image_url", listing.hero_image_url, (listing.title or "?")[:2] | upper, tint,
-                        listing.id, "cu-avatar-sq cu-avatar-lg", "Change app image", card_avatar=True) }}
+                        listing.id, "cu-avatar-sq cu-avatar-lg", "Change image", card_avatar=True) }}
         <div class="cu-field-row">
           <div class="cu-field">
-            <label for="title">App name</label>
+            <label for="title">Name</label>
             <input type="text" id="title" name="title" value="{{ listing.title or '' }}" required maxlength="120" data-preview-src="name">
           </div>
           <div class="cu-field">
             <label for="category">Category</label>
-            <input type="text" id="category" name="category" value="{{ listing.category or '' }}" maxlength="60" placeholder="For example Games">
+            <input type="text" id="category" name="category" value="{{ listing.category or '' }}" maxlength="60" placeholder="For example Games, Food or Fitness">
           </div>
         </div>
         <div class="cu-field">
@@ -116,22 +119,15 @@
           <p class="cu-small cu-muted"><span id="tagline-count"></span> Shown on your card.</p>
         </div>
         <div class="cu-field-row">
+          {{ type_fields(listing, platforms) }}
           <div class="cu-field">
-            <label for="platform">Platform</label>
-            <select id="platform" name="platform">
-              {% for value, label in platforms %}
-                <option value="{{ value }}" {% if listing.platform == value %}selected{% endif %}>{{ label }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="cu-field">
-            <label for="app_url">App link</label>
+            <label for="app_url">Link</label>
             <input type="url" id="app_url" name="app_url" value="{{ app_url }}" placeholder="https://">
           </div>
         </div>
         <div class="cu-field">
-          <label>About the app</label>
-          <p class="cu-small cu-muted">Audience, core experience, traction, and what makes it useful.</p>
+          <label>About your Opus</label>
+          <p class="cu-small cu-muted">Who it's for, what it does, how it's going so far, and what makes it worth growing.</p>
           <textarea data-rich="pitch" data-target="app_pitch_html" data-upload-id="{{ listing.id }}"></textarea>
           <input type="hidden" id="app_pitch_html" name="app_pitch_html" value="{{ listing.pitch_html or '' }}">
         </div>
@@ -142,7 +138,7 @@
       <div class="cu-edit-two">
         <section class="cu-edit-panel cu-box-needs">
           <h2 class="cu-section-label cu-needs-ink">Needs</h2>
-          <p class="cu-small cu-muted">{{ "What would help this app grow? Skills, reach, channels." if is_app else "What would help you succeed? Product access, data, an ad budget." }}</p>
+          <p class="cu-small cu-muted">{{ "What would help it grow? Skills, reach, channels." if is_app else "What would help you succeed? Product access, data, an ad budget." }}</p>
           <textarea data-rich="list" data-target="needs_html"></textarea>
           <input type="hidden" id="needs_html" name="needs_html" value="{{ needs_src.needs_html or '' }}">
           <p class="cu-small cu-muted">Tags on your card:</p>
@@ -161,13 +157,8 @@
       {% if is_app %}
       <details class="cu-edit-panel cu-edit-more">
         <summary class="cu-section-label">More settings</summary>
-        <div class="cu-field">
-          <label for="revenuecat_project_key">RevenueCat project key (optional)</label>
-          <input type="text" id="revenuecat_project_key" name="revenuecat_project_key" value="{{ listing.revenuecat_project_key or '' }}">
-          <p class="cu-small cu-muted">Lets verified revenue appear in the CrescoLedger for this app.</p>
-        </div>
         <p class="cu-small">
-          <a href="{{ url_for('listings.detail', listing_id=listing.id) }}">Connection requests for this app</a> ·
+          <a href="{{ url_for('listings.detail', listing_id=listing.id) }}">Connection requests for this Opus</a> ·
           <a href="{{ url_for('browse.withdraw_app_card', listing_id=listing.id) }}">Withdraw or delete this card</a>
         </p>
       </details>
@@ -180,5 +171,6 @@
   </div>
 </form>
 
+{% if is_app %}<script src="{{ url_for('static', filename='js/listing-type.js') }}" defer></script>{% endif %}
 <script type="module" src="{{ url_for('static', filename='js/card-editor.js') }}"></script>
 {% endblock %}

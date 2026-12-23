@@ -6,7 +6,7 @@
   <div>
     <p class="cu-plan-kicker">{{ listing.title }}</p>
     <h1>Connection requests</h1>
-    <p class="cu-muted cu-small">Growers who'd like to start a CrescoPlan with this app.</p>
+    <p class="cu-muted cu-small">Growers who'd like to start a CrescoPlan for this Opus.</p>
   </div>
   <div class="cu-plan-head-actions">
     <a class="cu-btn cu-btn-secondary" href="{{ url_for('browse.app_detail', listing_id=listing.id) }}">View card</a>
@@ -28,11 +28,11 @@
   {% endfor %}
 </div>
 {% else %}
-  <p class="empty-cta">No requests waiting. Growers find your app on Browse; a clear card with Needs and Offers helps.</p>
+  <p class="empty-cta">No requests waiting. Growers find your Opus on Browse; a clear card with Needs and Offers helps.</p>
 {% endif %}
 
 {% if outgoing %}
-<h2 class="cu-plan-h" style="margin-top:32px;">Requests you've sent for this app</h2>
+<h2 class="cu-plan-h" style="margin-top:32px;">Requests you've sent for this Opus</h2>
 <div class="cu-todo">
   {% for r in outgoing %}
     <div class="cu-todo-item cu-todo-static">

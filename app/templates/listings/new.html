@@ -1,21 +1,17 @@
 {% extends "base.html" %}
-{% block title %}List your app — Crescopus{% endblock %}
+{% from "listings/_type_fields.html" import type_picker, type_fields with context %}
+{% block title %}List your Opus — Crescopus{% endblock %}
 {% block content %}
-<h1>List your app</h1>
-<form method="POST">
-  <div><label for="title">Title</label><input type="text" id="title" name="title" required></div>
-  <div><label for="tagline">Tagline</label><input type="text" id="tagline" name="tagline"></div>
-  <div><label for="description">Description</label><textarea id="description" name="description"></textarea><p style="color:var(--muted);font-size:0.9em;">A simple description for now — once your listing is created, you can add a full pitch with images and formatting.</p></div>
-  <div><label for="category">Category</label><input type="text" id="category" name="category"></div>
-  <div>
-    <label for="platform">Platform</label>
-    <select id="platform" name="platform">
-      <option value="web">Web</option>
-      <option value="ios">iOS</option>
-      <option value="android">Android</option>
-      <option value="multi">Multiple</option>
-    </select>
-  </div>
+<h1>List your Opus</h1>
+<p class="cu-muted">Your Opus is the work you want to grow: an app, product, service or business. Listing is free.</p>
+<form method="POST" class="cu-list-form">
+  {{ type_picker(draft.listing_type) }}
+  <div class="cu-field"><label for="title">Name</label><input type="text" id="title" name="title" value="{{ draft.title or '' }}" required maxlength="120"></div>
+  <div class="cu-field"><label for="tagline">Tagline</label><input type="text" id="tagline" name="tagline" value="{{ draft.tagline or '' }}" maxlength="160"></div>
+  <div class="cu-field"><label for="description">Description</label><textarea id="description" name="description">{{ draft.description or '' }}</textarea><p class="cu-small cu-muted">A simple description for now. Once your card is created, you can add a full pitch with images and formatting.</p></div>
+  <div class="cu-field"><label for="category">Category</label><input type="text" id="category" name="category" value="{{ draft.category or '' }}" maxlength="60" placeholder="For example Games, Food or Fitness"></div>
+  {{ type_fields(draft, platforms) }}
   <button type="submit">Publish listing</button>
 </form>
+<script src="{{ url_for('static', filename='js/listing-type.js') }}"></script>
 {% endblock %}

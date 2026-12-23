@@ -28,6 +28,6 @@
 </div>
 {% else %}
   <p class="empty-cta">No conversations yet. Messages open when a connection request is accepted.
-    <a href="{{ url_for('browse.index', tab='growers' if profile.is_developer else None) }}">Find {{ "a Grower" if profile.is_developer else "an app" }}</a> to get going.</p>
+    <a href="{{ url_for('browse.index', tab='growers' if profile.is_developer else None) }}">Find {{ "a Grower" if profile.is_developer else "an Opus" }}</a> to get going.</p>
 {% endif %}
 {% endblock %}

@@ -25,6 +25,10 @@
 <span class="cu-plans-badge">{{ n }} active CrescoPlan{{ "" if n == 1 else "s" }}</span>
 {%- endmacro %}
 
+{% macro type_badge(label) -%}
+<span class="cu-type-badge">{{ label }}</span>
+{%- endmacro %}
+
 {% macro card(c) -%}
 <a class="cu-card" href="{{ c.url }}" data-popup>
   <div class="cu-card-head">
@@ -33,6 +37,7 @@
       <span class="cu-card-name">{{ c.name }}{% if c.verified %} {{ verified_icon() }}{% endif %}</span>
       <span class="cu-card-by">{{ c.by }}</span>
     </div>
+    {% if c.type %}{{ type_badge(c.type) }}{% endif %}
   </div>
   {% if c.pitch %}<p class="cu-card-pitch">{{ c.pitch }}</p>{% endif %}
   {% if c.active_plans %}{{ plans_badge(c.active_plans) }}{% endif %}

@@ -135,7 +135,7 @@ def _load(partnership_id):
     terms = {**DEFAULT_TERMS, **(agreement["terms"] if agreement else {})}
     return {
         "profile": profile, "partnership": p, "agreement": agreement, "terms": terms,
-        "listing": p.get("listings") or {"title": "your app"},
+        "listing": p.get("listings") or {"title": "your Opus"},
         "builder": builder, "grower": grower, "me_role": me_role,
         "other": grower if me_role == "builder" else builder,
         "builder_agreed": agreed(p["developer_id"]), "grower_agreed": agreed(p["grower_id"]),

@@ -85,7 +85,7 @@ def detail(partnership_id):
     return render_template(
         "partnerships/detail.html",
         partnership=partnership,
-        listing=partnership.get("listings") or {"title": "Your app"},
+        listing=partnership.get("listings") or {"title": "Your Opus"},
         messages=messages, profile=profile,
         other_name=people.get(other_id, "your partner"),
         builder_name=people.get(partnership["developer_id"], "Builder"),
@@ -140,7 +140,7 @@ def end(partnership_id):
         if not reason:
             flash("Please give a short reason. Your partner will see it.", "error")
             return render_template("partnerships/end.html", partnership=partnership,
-                                   listing=partnership.get("listings") or {"title": "Your app"})
+                                   listing=partnership.get("listings") or {"title": "Your Opus"})
         get_supabase().table("partnerships").update({
             "status": "ended",
             "ended_at": datetime.now(timezone.utc).isoformat(),
@@ -151,7 +151,7 @@ def end(partnership_id):
         return redirect(url_for("plans.view", partnership_id=partnership_id))
 
     return render_template("partnerships/end.html", partnership=partnership,
-                           listing=partnership.get("listings") or {"title": "Your app"})
+                           listing=partnership.get("listings") or {"title": "Your Opus"})
 
 
 # ---------- pause and resume (phase 7) ----------

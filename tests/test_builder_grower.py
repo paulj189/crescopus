@@ -27,16 +27,16 @@ def people(db):
 def test_builder_home_list_your_app_first(client, people):
     sign_in(client, BUILDER)
     html = client.get("/dashboard/").get_data(as_text=True)
-    assert "List your app" in html
-    assert html.index("List your app") < html.index("Needs your attention")
+    assert "List your Opus" in html
+    assert html.index("List your Opus") < html.index("Needs your attention")
 
 
 def test_builder_home_with_apps_says_list_another(client, people):
     _listing(people, APP1, "Appy")
     sign_in(client, BUILDER)
     html = client.get("/dashboard/").get_data(as_text=True)
-    assert "List another app" in html
-    assert html.index("List another app") < html.index("Needs your attention")
+    assert "List another Opus" in html
+    assert html.index("List another Opus") < html.index("Needs your attention")
 
 
 @pytest.mark.parametrize("who,heading", [(BUILDER, "Your cards"), (GROWER, "Your card")])
@@ -48,7 +48,7 @@ def test_home_cards_before_plans(client, people, who, heading):
 
 def test_grower_home_has_no_list_your_app(client, people):
     sign_in(client, GROWER)
-    assert "List your app" not in client.get("/dashboard/").get_data(as_text=True)
+    assert "List your Opus" not in client.get("/dashboard/").get_data(as_text=True)
 
 
 # ---- Browse by role -----------------------------------------------------------
@@ -56,7 +56,7 @@ def test_grower_sees_only_builders(client, people):
     sign_in(client, GROWER)
     html = client.get("/browse/?tab=growers").get_data(as_text=True)
     assert 'aria-label="Browse"' not in html  # no tab switcher
-    assert "Search apps" in html
+    assert "Search names" in html
 
 
 def test_builder_sees_only_growers(client, people):
@@ -75,7 +75,7 @@ def test_same_role_browse_setting(app, client, people):
     app.config["SAME_ROLE_BROWSE"] = True
     sign_in(client, BUILDER)
     html = client.get("/browse/?tab=builders").get_data(as_text=True)
-    assert 'aria-label="Browse"' in html and "Search apps" in html
+    assert 'aria-label="Browse"' in html and "Search names" in html
 
 
 def test_both_roles_see_both_tabs(client, db):
@@ -84,20 +84,20 @@ def test_both_roles_see_both_tabs(client, db):
     assert 'aria-label="Browse"' in client.get("/browse/").get_data(as_text=True)
 
 
-# ---- Other apps by this builder ------------------------------------------------
+# ---- More from this builder ------------------------------------------------
 def test_app_card_lists_other_live_apps(client, people):
     _listing(people, APP1, "Appy")
     _listing(people, APP2, "Second App")
     _listing(people, GONE, "Old App", withdrawn="2026-12-02")
-    html = client.get(f"/browse/app/{APP1}").get_data(as_text=True)
-    assert "Other apps by this builder" in html
-    assert "Second App" in html and f"/browse/app/{APP2}" in html
+    html = client.get(f"/browse/opus/{APP1}").get_data(as_text=True)
+    assert "More from this builder" in html
+    assert "Second App" in html and f"/browse/opus/{APP2}" in html
     assert "Old App" not in html
 
 
 def test_app_card_without_other_apps(client, people):
     _listing(people, APP1, "Appy")
-    assert "Other apps by this builder" not in client.get(f"/browse/app/{APP1}").get_data(as_text=True)
+    assert "More from this builder" not in client.get(f"/browse/opus/{APP1}").get_data(as_text=True)
 
 
 # ---- Connection request page ----------------------------------------------------
@@ -124,8 +124,8 @@ def test_request_from_builder_shows_app_card(client, people):
     sign_in(client, GROWER)
     html = client.get(f"/connect/{REQ}/respond").get_data(as_text=True)
     assert "Accept: start a CrescoPlan (no obligation)" in html
-    assert "Their app card" in html and "Appy tagline" in html
-    assert "Other apps by this builder" in html
+    assert "Their Opus card" in html and "Appy tagline" in html
+    assert "More from this builder" in html
 
 
 def test_answered_request_has_no_accept_button(client, people):
@@ -168,7 +168,7 @@ def test_badge_counts_only_active_plans(client, people):
     sign_in(client, GROWER)
     grid = client.get("/browse/").get_data(as_text=True)
     assert "2 active CrescoPlans" in grid
-    card = client.get(f"/browse/app/{APP1}").get_data(as_text=True)
+    card = client.get(f"/browse/opus/{APP1}").get_data(as_text=True)
     assert "2 active CrescoPlans" in card
     assert "Builders can work with several growers. You're welcome to apply." in card
     assert "Gus Grower" not in card  # partners are never named
@@ -184,5 +184,5 @@ def test_no_badge_without_active_plans(client, people):
     _listing(people, APP1, "Appy")
     _plan(people, "ended")
     assert "active CrescoPlan" not in client.get("/browse/").get_data(as_text=True)
-    card = client.get(f"/browse/app/{APP1}").get_data(as_text=True)
+    card = client.get(f"/browse/opus/{APP1}").get_data(as_text=True)
     assert "active CrescoPlan" not in card and "welcome to apply" not in card

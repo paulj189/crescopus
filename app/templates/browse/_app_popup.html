@@ -1,4 +1,4 @@
-{% from "browse/_macros.html" import avatar, verified_icon, needs_offers, close_button, plans_badge %}
+{% from "browse/_macros.html" import avatar, verified_icon, needs_offers, close_button, plans_badge, type_badge %}
 <article class="cu-profile" aria-labelledby="cu-profile-name">
   <header class="cu-profile-top">
     <span class="cu-role cu-role-builder">Builder</span>
@@ -30,16 +30,17 @@
       {% endif %}
 
       <section class="cu-app">
-        <h3 class="cu-section-label cu-offers-ink">My app</h3>
+        <h3 class="cu-section-label cu-offers-ink">My Opus</h3>
         <div class="cu-app-body">
           {% if listing.hero_image_url %}
             <img class="cu-app-image" src="{{ listing.hero_image_url }}" alt="{{ listing.title }}">
           {% endif %}
           <div class="cu-app-text">
+            {{ type_badge(listing | type_label) }}
             <div class="cu-app-name">{{ listing.title }}</div>
             {% if listing.tagline %}<p class="cu-app-tagline">{{ listing.tagline }}</p>{% endif %}
-            {% if listing.category or listing.platform %}
-              <p class="cu-muted cu-small">{{ [listing.category, listing.platform] | select | join(" · ") }}</p>
+            {% if listing | listing_details %}
+              <p class="cu-muted cu-small">{{ listing | listing_details }}</p>
             {% endif %}
           </div>
         </div>
@@ -61,14 +62,14 @@
 
       {% if other_apps %}
       <section class="cu-other-apps">
-        <h3 class="cu-section-label">Other apps by this builder</h3>
+        <h3 class="cu-section-label">More from this builder</h3>
         <ul class="cu-other-list">
           {% for o in other_apps %}
           <li>
             <a class="cu-other-app" href="{{ url_for('browse.app_detail', listing_id=o.id) }}" {% if not embedded %}data-popup{% endif %}>
               {{ avatar(o.hero_image_url, o.initials, o.tint, "cu-avatar-sq cu-avatar-sm") }}
               <span class="cu-other-text">
-                <span class="cu-other-name">{{ o.title }}</span>
+                <span class="cu-other-name">{{ o.title }} {{ type_badge(o | type_label) }}</span>
                 {% if o.tagline %}<span class="cu-muted cu-small">{{ o.tagline }}</span>{% endif %}
               </span>
             </a>
@@ -99,14 +100,14 @@
           <a class="cu-btn cu-btn-primary" href="{{ url_for('browse.edit_app_card', listing_id=listing.id) }}">Edit card</a>
           <a class="cu-btn cu-btn-secondary" href="{{ url_for('listings.detail', listing_id=listing.id) }}">Connection requests</a>
         {% elif action.kind == "withdrawn" %}
-          <p class="cu-muted cu-small">This app has been withdrawn from Crescopus and isn't taking new connections.</p>
+          <p class="cu-muted cu-small">This Opus has been withdrawn from Crescopus and isn't taking new connections.</p>
         {% elif action.kind == "self_withdrawn" %}
           <p class="cu-muted cu-small">Your card is withdrawn. Restore it from your dashboard to start new CrescoPlans.</p>
         {% elif action.kind == "login" %}
           <a class="cu-btn cu-btn-primary" href="{{ url_for('auth.signup') }}">Sign up to connect</a>
           <a class="cu-link-btn cu-small" href="{{ url_for('auth.login') }}">Already a member? Log in</a>
         {% else %}
-          <p class="cu-muted cu-small">Growers can start a CrescoPlan with this app.</p>
+          <p class="cu-muted cu-small">Growers can start a CrescoPlan for this Opus.</p>
         {% endif %}
       </div>
       {% endif %}

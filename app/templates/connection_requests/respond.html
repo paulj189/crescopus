@@ -32,7 +32,7 @@
 
 {% if card %}
 <section class="cu-request-card" aria-label="{{ sender.full_name }}'s card">
-  <h2 class="cu-plan-h">{{ "Their card" if from_grower else "Their app card" }}</h2>
+  <h2 class="cu-plan-h">{{ "Their card" if from_grower else "Their Opus card" }}</h2>
   {% with embedded=True %}
     {% if from_grower %}
       {% with grower=card.grower, initials=card.initials, tint=card.tint, badges=card.badges, id_verified=card.id_verified %}

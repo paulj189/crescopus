@@ -1,0 +1,32 @@
+{# The type picker and the fields that depend on it. Shared by "List your Opus" and Edit card. #}
+{% macro type_picker(selected) -%}
+<p class="cu-type-title" aria-hidden="true">What are you listing?</p>
+<fieldset class="cu-led-kindpick cu-type-pick">
+  <legend class="cu-sr">What are you listing?</legend>
+  {% for value, label in listing_types %}
+    <label class="cu-led-kindopt cu-type-opt">
+      <input type="radio" name="listing_type" value="{{ value }}" data-label="{{ label }}" {% if value == selected %}checked{% endif %} required>
+      <span><b>{{ label }}</b><small>{{ type_help[value] }}</small></span>
+    </label>
+  {% endfor %}
+</fieldset>
+{%- endmacro %}
+
+{% macro type_fields(listing, platforms) -%}
+<div class="cu-field" data-types="app">
+  <label for="platform">Platform</label>
+  <select id="platform" name="platform">
+    {% for value, label in platforms %}
+      <option value="{{ value }}" {% if listing.platform == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+</div>
+<div class="cu-field" data-types="product service business">
+  <label for="sells_where">Where it sells</label>
+  <input type="text" id="sells_where" name="sells_where" value="{{ listing.sells_where or '' }}" maxlength="120" placeholder="For example Etsy, own website, high street shop">
+</div>
+<div class="cu-field" data-types="service business">
+  <label for="location">Location (optional)</label>
+  <input type="text" id="location" name="location" value="{{ listing.location or '' }}" maxlength="120" placeholder="For example Warwickshire, or anywhere online">
+</div>
+{%- endmacro %}

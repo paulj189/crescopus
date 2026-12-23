@@ -40,6 +40,11 @@ def create_app():
     app.register_blueprint(billing_bp)
     init_billing(app)
 
+    from app import listing_types
+    app.jinja_env.globals.update(listing_types=listing_types.LISTING_TYPES, type_help=listing_types.TYPE_HELP)
+    app.jinja_env.filters.update(type_label=listing_types.type_label, type_of=listing_types.type_of,
+                                 listing_details=listing_types.details)
+
     # Template filters: clean user rich text before showing it, and turn tag slugs into labels.
     from app.utils import clean_list_html, clean_pitch_html
     from app import tags
