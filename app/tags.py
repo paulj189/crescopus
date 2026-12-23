@@ -11,7 +11,7 @@ Two lists that mirror each other:
 """
 import time
 
-from app.constants import GROWTH_TAGS, SUPPORT_TAGS
+from app.constants import GROWTH_TAGS, RETIRED_TAGS, SUPPORT_TAGS
 
 CACHE_SECONDS = 300
 _cache = {"at": 0.0, "rows": None}
@@ -21,7 +21,7 @@ def _fallback_rows():
     rows = []
     for group, items in (("growth", GROWTH_TAGS), ("support", SUPPORT_TAGS)):
         for i, (slug, label) in enumerate(items):
-            rows.append({"slug": slug, "label": label, "tag_group": group, "position": i, "active": True})
+            rows.append({"slug": slug, "label": label, "tag_group": group, "position": i, "active": slug not in RETIRED_TAGS})
     return rows
 
 
