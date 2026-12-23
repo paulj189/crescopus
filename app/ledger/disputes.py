@@ -306,7 +306,9 @@ def dispute_summary(partnership_id, dispute_id):
         flash(f"This dispute has had its {SUMMARIES_PER_DISPUTE} CrescoGuide summaries.", "error")
     else:
         try:
-            prompt = ai_summary.build_prompt(ctx, ctx["dispute"], ctx["disputed"], ctx["messages"], ctx["rates"])
+            from app.revenue.routes import terms_for_dispute  # here to avoid a circular import
+            prompt = ai_summary.build_prompt(ctx, ctx["dispute"], ctx["disputed"], ctx["messages"], ctx["rates"],
+                                             revenue_terms=terms_for_dispute(partnership_id))
             text = ai_summary.summarise(prompt)
         except ai_summary.SummaryUnavailable as err:
             flash(str(err), "error")

@@ -8,6 +8,7 @@
   var form = $('rv-wizard');
   var SYM = calcEl.dataset.symbol || '';
   var BUILDER = calcEl.dataset.builder, GROWER = calcEl.dataset.grower;
+  var TITLE = calcEl.dataset.title, KIND = calcEl.dataset.kind, WORDS = JSON.parse(calcEl.dataset.words || '{}');
   var fixed = JSON.parse(calcEl.dataset.terms || '{}');
 
   function money(n) { return SYM + Math.round(n).toLocaleString('en-GB'); }
@@ -23,12 +24,16 @@
       tiers: f.tiers.checked, tier_at: +f.tier_at.value || 0, share2: +f.share2.value || 0,
       freq: f.freq.value, due_days: +f.due_days.value || 0, min_payout: +f.min_payout.value || 0,
       refunds: checked('refunds') || 'next', term_months: +f.term_months.value, notice_days: +f.notice_days.value,
+      scope: checked('scope') || 'all', baseline: +f.baseline.value || 0, intro_how: f.intro_how.value.trim(),
+      evidence: f.evidence.value.trim(),
       buyout: f.buyout.checked, buy_mult: +f.buy_mult.value, rofr: f.rofr.checked
     };
   }
 
   function calc(revenue, t) {
-    var ios = +$('rv-ios').value || 0, and = +$('rv-android').value || 0, web = +$('rv-web').value || 0;
+    var isApp = KIND === 'app';                          // other types have one fee, not a store mix
+    var ios = isApp ? +$('rv-ios').value || 0 : 100, and = isApp ? +$('rv-android').value || 0 : 0;
+    var web = isApp ? +$('rv-web').value || 0 : 0;
     var tot = ios + and + web || 1;
     var fee = +$('rv-fee').value / 100, refundPct = (+$('rv-refund').value || 0) / 100;
     var costs = +$('rv-costs').value || 0;
@@ -37,10 +42,11 @@
     var refunds = revenue * refundPct;
     var net = Math.max(0, revenue - storeFees - webFees - refunds);
     var base = t.basis === 'gross' ? revenue - refunds : t.basis === 'net' ? net : Math.max(0, net - costs);
+    if (t.scope === 'baseline') base = Math.max(0, base - t.baseline);
     var grower = (t.tiers && base > t.tier_at)
       ? t.tier_at * t.share / 100 + (base - t.tier_at) * t.share2 / 100
       : base * t.share / 100;
-    grower = Math.min(grower, net);
+    grower = Math.max(0, Math.min(grower, net));
     return { revenue: revenue, fees: storeFees + webFees, refunds: refunds, net: net, base: base,
              grower: grower, builder: net - grower, mixTotal: ios + and + web };
   }
@@ -55,10 +61,11 @@
     var t = terms();
     var rev = +$('rv-rev').value;
     $('rv-rev-out').textContent = money(rev);
+    $('rv-rev-label').textContent = t.scope === 'introduced' ? 'Sales ' + GROWER + ' brings in' : 'What customers pay';
     $('rv-costs-wrap').hidden = t.basis !== 'profit';
     var c = calc(rev, t), total = rev || 1;
     var parts = [
-      ['Store & payment fees', c.fees, 'rv-c-fees'],
+      ['Fees', c.fees, 'rv-c-fees'],
       ['Refunds', c.refunds, 'rv-c-refunds'],
       [GROWER + "'s share", c.grower, 'rv-c-grower'],
       [BUILDER + ' keeps', c.builder, 'rv-c-builder']
@@ -66,7 +73,8 @@
     $('rv-bar').innerHTML = parts.map(function (p) {
       return '<span class="' + p[2] + '" style="width:' + (p[1] / total * 100) + '%"></span>';
     }).join('');
-    var basisLabel = { gross: 'gross revenue', net: 'net revenue', profit: 'profit' }[t.basis];
+    var basisLabel = { gross: 'gross revenue', net: 'net revenue', profit: 'profit' }[t.basis] +
+      (t.scope === 'baseline' ? ' above ' + money(t.baseline) : '');
     $('rv-legend').innerHTML = parts.map(function (p) {
       return '<div><span><i class="' + p[2] + '"></i>' + esc(p[0]) + '</span><span>' + money(p[1]) + '</span></div>';
     }).join('') + '<div class="rv-legend-sum"><span>Shared on (' + basisLabel + ')</span><span>' + money(c.base) + '</span></div>';
@@ -75,7 +83,8 @@
 
     var warn = [];
     if (c.mixTotal !== 100) warn.push('The platform mix adds up to ' + c.mixTotal + '%. It\'s scaled to 100% for this estimate.');
-    if (c.grower > 0 && c.grower < t.min_payout) warn.push('Under the ' + money(t.min_payout) + ' minimum, so this month\'s share would carry over to the next statement.');
+    if (c.grower > 0 && c.grower < t.min_payout) warn.push('Under the ' + money(t.min_payout) + ' minimum, so this month\'s share would carry over to the next payment.');
+    if (t.scope === 'baseline' && t.baseline > 0 && c.base === 0) warn.push('This month is at or below the baseline, so nothing is shared.');
     $('rv-warn').innerHTML = warn.map(function (w) { return '<p class="rv-warn">' + esc(w) + '</p>'; }).join('');
 
     $('rv-growth-out').textContent = $('rv-growth').value + '%';
@@ -101,22 +110,28 @@
   function renderWizardBits(t, c, yearGrower) {
     $('rv-share-out').textContent = t.share + '%';
     $('rv-mult-out').textContent = t.buy_mult + '×';
+    form.querySelectorAll('[data-scope]').forEach(function (el) { el.hidden = el.dataset.scope !== t.scope; });
     $('rv-tier-box').hidden = !t.tiers;
     $('rv-buyout-box').hidden = !t.buyout;
     $('rv-tier-share').textContent = t.share + '%';
     $('rv-buyout-est').textContent = money(yearGrower * t.buy_mult);
 
     var base = { gross: 'what customers pay (less refunds)',
-                 net: 'what reaches ' + BUILDER + ' after store and payment fees and refunds',
-                 profit: 'what reaches ' + BUILDER + ' after fees, refunds and running costs you\'ve both confirmed' }[t.basis];
+                 net: 'what reaches ' + BUILDER + ' after ' + WORDS.fees + ' and refunds',
+                 profit: 'what reaches ' + BUILDER + ' after fees, refunds and costs you\'ve both confirmed' }[t.basis];
+    if (t.scope === 'introduced') base += ', counting only sales ' + GROWER + ' brings in';
+    if (t.scope === 'baseline') base += ', counting only the amount above ' + money(t.baseline) + ' a month';
+    function noDot(x) { return x.replace(/\.+$/, ''); }
     var s = GROWER + ' receives ' + t.share + '% of ' + base +
-      (t.tiers ? ', falling to ' + t.share2 + '% on anything above ' + money(t.tier_at) + ' a month' : '') + '. ' +
-      'Crescopus prepares a ' + t.freq + ' statement, and ' + BUILDER + ' pays ' + GROWER + ' directly within ' +
-      t.due_days + ' days of receiving the money from the stores. ' +
+      (t.tiers ? ', falling to ' + t.share2 + '% once the shared amount passes ' + money(t.tier_at) + ' in a month' : '') + '. ' +
+      (t.scope === 'introduced' && t.intro_how ? 'Sales ' + GROWER + ' brings in are identified by: ' + noDot(t.intro_how) + '. ' : '') +
+      'You settle up ' + t.freq + ' from the revenue you\'ve both confirmed in the CrescoLedger, and ' + BUILDER + ' pays ' + GROWER + ' directly within ' +
+      t.due_days + ' days of receiving ' + WORDS.when + '. ' +
+      (t.evidence ? BUILDER + ' shares this evidence ' + t.freq + ': ' + noDot(t.evidence) + '. ' : '') +
       'The agreement runs for ' + t.term_months + ' months and then continues until either of you gives ' + t.notice_days + ' days\' notice. ' +
       (t.buyout ? BUILDER + ' can end ' + GROWER + '\'s share at any time by paying ' + t.buy_mult + '× what ' + GROWER + ' earned in the previous 12 months. ' : '') +
-      (t.rofr ? 'If ' + BUILDER + ' sells the app, ' + GROWER + ' gets the first chance to buy it. ' : '') +
-      BUILDER + ' owns the app throughout.';
+      (t.rofr ? 'If ' + BUILDER + ' sells ' + TITLE + ', ' + GROWER + ' gets the first chance to buy it. ' : '') +
+      BUILDER + ' owns ' + TITLE + ' throughout.';
     $('rv-plain').textContent = s;
     $('rv-example').textContent = money(c.revenue) + ' paid by customers → ' + GROWER + ' ' + money2(c.grower) + ', ' + BUILDER + ' ' + money2(c.builder);
   }

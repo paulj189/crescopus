@@ -31,15 +31,17 @@
       <div class="cu-plan-empty">
         <h2>Agree how revenue is shared</h2>
         <p>Decide together what {{ grower.full_name }}'s share is taken from, how much it is, when it's paid and how the agreement ends. It takes five short steps, and the calculator shows what each choice means in money.</p>
-        <p>Crescopus never holds or moves money. Revenue stays in {{ builder.full_name }}'s own store and payment accounts, and {{ builder.full_name }} pays {{ grower.full_name }} directly.</p>
+        <p>Crescopus never holds or moves money. Revenue stays in {{ builder.full_name }}'s own accounts, and {{ builder.full_name }} pays {{ grower.full_name }} directly.</p>
         {% if active %}<a class="cu-btn cu-btn-primary" href="{{ url_for('revenue.edit', partnership_id=partnership.id) }}">Set up revenue sharing</a>{% endif %}
       </div>
     {% else %}
       <p class="rv-plain">{{ summary }}</p>
       <dl class="rv-summary">
-        <div><dt>Shared on</dt><dd>{{ bases[t.basis][0] }}</dd></div>
-        <div><dt>{{ grower.full_name }}'s share</dt><dd>{{ t.share }}%{% if t.tiers %}, then {{ t.share2 }}% above {{ t.tier_at | money(currency) }} a month{% endif %}</dd></div>
-        <div><dt>Statements</dt><dd>{{ freqs[t.freq] }}, paid within {{ t.due_days }} days of the store payout. Minimum {{ t.min_payout | money(currency) }}, otherwise carried over.</dd></div>
+        <div><dt>Revenue shared</dt><dd>{{ scopes[t.scope][0] }}{% if t.scope == "baseline" %}: {{ t.baseline | money(currency) }} a month{% elif t.scope == "introduced" %}, identified by: {{ t.intro_how }}{% endif %}</dd></div>
+        <div><dt>Share taken from</dt><dd>{{ bases[t.basis][0] }}</dd></div>
+        <div><dt>{{ grower.full_name }}'s share</dt><dd>{{ t.share }}%{% if t.tiers %}, then {{ t.share2 }}% once the shared amount passes {{ t.tier_at | money(currency) }} in a month{% endif %}</dd></div>
+        <div><dt>Settle up</dt><dd>{{ freqs[t.freq] }}, paid within {{ t.due_days }} days of {{ "the store payout" if kind == "app" else "receiving the money" }}. Minimum {{ t.min_payout | money(currency) }}, otherwise carried over.</dd></div>
+        <div><dt>Evidence</dt><dd>{{ t.evidence or "Not specified" }}</dd></div>
         <div><dt>Refunds</dt><dd>{{ refund_opts[t.refunds][0] | replace("under 50", "under " ~ symbol ~ "50") }}</dd></div>
         <div><dt>Term</dt><dd>{{ t.term_months }} months, then rolling. {{ t.notice_days }} days' notice.</dd></div>
         <div><dt>Buy-out</dt><dd>{% if t.buyout %}{{ "%g" | format(t.buy_mult) }}× {{ grower.full_name }}'s last 12 months of share{% else %}None{% endif %}</dd></div>

@@ -77,7 +77,7 @@ def _load(partnership_id):
     profile = current_profile()
     supabase = get_supabase()
     rows = (supabase.table("partnerships")
-            .select("*,listings(title),cresco_plans(id,ledger_currency)")
+            .select("*,listings(title,listing_type),cresco_plans(id,ledger_currency)")
             .eq("id", partnership_id).execute().data)
     if not rows or not profile or profile["id"] not in (rows[0]["developer_id"], rows[0]["grower_id"]):
         return None
