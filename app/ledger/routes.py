@@ -202,7 +202,7 @@ def _load(partnership_id):
     return {
         "profile": profile, "partnership": p, "plan": plan,
         "currency": plan.get("ledger_currency") or "GBP",
-        "listing": p.get("listings") or {"title": "Your app"},
+        "listing": p.get("listings") or {"title": "Your Opus"},
         "builder_name": name_of_role["builder"], "grower_name": name_of_role["grower"],
         "name_of_role": name_of_role, "me_role": me_role,
         "other_role": "grower" if me_role == "builder" else "builder",

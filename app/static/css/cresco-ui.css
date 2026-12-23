@@ -938,6 +938,15 @@ input[type=range]{accent-color:var(--emerald);}
 .cu-avatar-sm{width:40px;height:40px;font-size:15px;}
 .cu-other-text{display:flex;flex-direction:column;min-width:0;}
 .cu-other-name{font-weight:600;}
+.cu-type-badge{flex-shrink:0;align-self:flex-start;display:inline-block;vertical-align:middle;padding:3px 8px;border-radius:6px;background:var(--panel-2);color:var(--ink);font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;}
+.cu-card-head .cu-type-badge{margin-left:auto;}
+fieldset.cu-type-pick{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px;}
+.cu-type-title{margin:0 0 8px;font-weight:600;}
+.cu-led-kindopt.cu-type-opt span{height:100%;flex-direction:column;gap:4px;padding:12px 8px;text-align:center;text-transform:none;letter-spacing:0;font-family:inherit;}
+.cu-type-opt b{font-size:15px;}
+.cu-type-opt small{font-size:12px;line-height:1.35;opacity:0.85;}
+@media (max-width:640px){fieldset.cu-type-pick{grid-template-columns:repeat(2,minmax(0,1fr));}}
+[data-types][hidden]{display:none;}
 .cu-plans-badge{display:inline-flex;align-self:flex-start;align-items:center;padding:3px 10px;border-radius:999px;background:var(--cu-card);border:1px solid var(--cu-card-line);color:var(--cu-offers-ink);font-size:12px;font-weight:600;}
 .cu-plans-note{display:flex;flex-direction:column;gap:4px;margin:8px 0;}
 .cu-plans-note p{margin:0;}

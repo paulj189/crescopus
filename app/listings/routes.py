@@ -1,6 +1,8 @@
+"""Listing an Opus: an app, product, service or business (see app/listing_types.py)."""
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from app.extensions import get_supabase
 from app.utils import login_required, current_profile
+from app import listing_types
 
 listings_bp = Blueprint("listings", __name__, url_prefix="/listings", template_folder="../templates/listings")
 
@@ -19,7 +21,7 @@ def detail(listing_id):
     profile = current_profile()
     is_owner = bool(profile and listing["developer_id"] == profile["id"])
     if not is_owner:
-        # Everyone else sees the app's card.
+        # Everyone else sees the card.
         return redirect(url_for("browse.app_detail", listing_id=listing_id))
 
     pending_requests = []
@@ -50,29 +52,37 @@ def detail(listing_id):
     )
 
 
+def _new_form(draft):
+    return render_template("listings/new.html", draft=draft, platforms=listing_types.PLATFORMS)
+
+
 @listings_bp.route("/new", methods=["GET", "POST"])
 @login_required
 def new():
     profile = current_profile()
     if not profile or not profile.get("is_developer"):
-        flash("Only Builder accounts can list an app.", "error")
+        flash("Only Builder accounts can list an Opus.", "error")
         return redirect(url_for("dashboard.index"))
 
     if request.method == "POST":
+        kind = request.form.get("listing_type")
+        if kind not in listing_types.TYPE_LABELS:
+            flash("Please choose what you're listing: an app, product, service or business.", "error")
+            return _new_form(request.form)
         supabase = get_supabase()
         result = supabase.table("listings").insert({
             "developer_id": profile["id"],
-            "title": request.form["title"],
+            "title": request.form["title"].strip()[:120],
             "tagline": request.form.get("tagline"),
             "description": request.form.get("description"),
             "category": request.form.get("category"),
-            "platform": request.form.get("platform"),
+            **listing_types.fields_from_form(request.form, kind),
         }).execute()
         listing_id = result.data[0]["id"]
         flash("Listing published. Now finish your card: add a photo, Needs and Offers.", "success")
         return redirect(url_for("browse.edit_app_card", listing_id=listing_id))
 
-    return render_template("listings/new.html")
+    return _new_form({})
 
 
 @listings_bp.route("/<listing_id>/delete", methods=["GET", "POST"])
@@ -85,5 +95,5 @@ def delete(listing_id):
 @listings_bp.route("/<listing_id>/edit")
 @login_required
 def edit(listing_id):
-    """Old edit page — editing now happens on the app's card."""
+    """Old edit page — editing now happens on the card."""
     return redirect(url_for("browse.edit_app_card", listing_id=listing_id))

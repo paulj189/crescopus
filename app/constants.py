@@ -50,6 +50,11 @@ GROWTH_TAGS = [
     ("partnerships", "Partnerships"),
     ("content", "Content"),
     ("seo", "SEO"),
+    ("local_marketing", "Local marketing"),
+    ("email_marketing", "Email marketing"),
+    ("sales_leads", "Sales and leads"),
+    ("pr", "PR"),
+    ("marketplaces", "Online marketplaces"),
 ]
 
 SUPPORT_TAGS = [

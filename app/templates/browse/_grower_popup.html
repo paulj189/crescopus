@@ -35,7 +35,7 @@
       {% if not embedded %}
       <div class="cu-actions">
         {% if action.kind == "connect" %}
-          {% if my_listings | length > 1 %}<p class="cu-small cu-muted">Start a CrescoPlan for one of your apps:</p>{% endif %}
+          {% if my_listings | length > 1 %}<p class="cu-small cu-muted">Start a CrescoPlan for one of your Opuses:</p>{% endif %}
           {% for l in my_listings %}
             {% set st = l.state %}
             {% set label = (l.title ~ ": ") if my_listings | length > 1 else "" %}
@@ -53,7 +53,7 @@
             <p class="cu-muted cu-small">A CrescoPlan opens when {{ grower.full_name }} accepts.</p>
           {% endif %}
         {% elif action.kind == "need_listing" %}
-          <a class="cu-btn cu-btn-primary" href="{{ url_for('listings.new') }}">List your app first</a>
+          <a class="cu-btn cu-btn-primary" href="{{ url_for('listings.new') }}">List your Opus first</a>
         {% elif action.kind == "owner" %}
           {% if grower.grower_withdrawn_at %}<p class="cu-conflict">Withdrawn: your card isn't shown on Crescopus. Restore it from your dashboard.</p>{% endif %}
           <a class="cu-btn cu-btn-primary" href="{{ url_for('browse.edit_my_card') }}">Edit card</a>

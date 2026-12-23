@@ -10,18 +10,18 @@
     </svg>
   </div>
   <div class="cu-plan-head-actions">
-    <a class="cu-btn cu-btn-secondary" href="{{ url_for('browse.index', tab='growers' if profile.is_developer else None) }}">Find {{ "Growers" if profile.is_developer else "apps" }}</a>
+    <a class="cu-btn cu-btn-secondary" href="{{ url_for('browse.index', tab='growers' if profile.is_developer else None) }}">Find {{ "Growers" if profile.is_developer else "an Opus" }}</a>
   </div>
 </div>
 
-{# ---------- Builders: List your app comes first ---------- #}
+{# ---------- Builders: List your Opus comes first ---------- #}
 {% if profile.is_developer %}
 <section class="cu-dash-section cu-list-app">
   <a class="cu-btn cu-btn-primary cu-btn-xl" href="{{ url_for('listings.new') }}">
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-    {{ "List another app" if my_apps else "List your app" }}
+    {{ "List another Opus" if my_apps else "List your Opus" }}
   </a>
-  {% if not my_apps %}<p class="cu-small cu-muted">Listing is free. Your app card is how growers find you.</p>{% endif %}
+  {% if not my_apps %}<p class="cu-small cu-muted">An app, product, service or business. Listing is free, and your card is how growers find you.</p>{% endif %}
 </section>
 {% endif %}
 
@@ -98,6 +98,7 @@
       {% for a in my_apps %}
       <div class="cu-card cu-card-plain {% if a.withdrawn_at %}cu-card-withdrawn{% endif %}">
         <span class="cu-card-name">{{ a.title }}{% if a.withdrawn_at %} <span class="cu-wd-badge">Withdrawn</span>{% endif %}</span>
+        <span class="cu-type-badge">{{ a | type_label }}</span>
         {% if a.withdrawn_at %}<p class="cu-card-pitch cu-muted">Not shown on Crescopus. Existing plans and ledgers are unaffected.</p>
         {% elif a.tagline %}<p class="cu-card-pitch">{{ a.tagline }}</p>{% endif %}
         <div class="cu-card-actions">
@@ -115,7 +116,7 @@
       {% endfor %}
     </div>
     {% else %}
-      <p class="empty-cta">Your card is created when you list your first app.</p>
+      <p class="empty-cta">Your card is created when you list your first Opus.</p>
     {% endif %}
   {% else %}
     <h2 class="cu-plan-h">Your card</h2>
@@ -158,7 +159,7 @@
   </div>
   {% else %}
     <p class="empty-cta">No CrescoPlans yet. A CrescoPlan (your shared goals and ledger) starts when a connection request is accepted.
-      <a href="{{ url_for('browse.index', tab='growers' if profile.is_developer else None) }}">Find {{ "a Grower" if profile.is_developer else "an app" }}</a> to get going.</p>
+      <a href="{{ url_for('browse.index', tab='growers' if profile.is_developer else None) }}">Find {{ "a Grower" if profile.is_developer else "an Opus" }}</a> to get going.</p>
   {% endif %}
 </section>
 

@@ -45,9 +45,9 @@ begin
 
   if p_listing_id is not null then
     if not exists (select 1 from listings where id = p_listing_id and developer_id = v_me) then
-      raise exception 'Only the app''s builder can withdraw its card';
+      raise exception 'Only the builder of this Opus can withdraw its card';
     end if;
-    v_note := 'The builder has withdrawn this app from Crescopus.';
+    v_note := 'The builder has withdrawn this Opus from Crescopus.';
   else
     if not exists (select 1 from profiles where id = v_me and is_grower) then
       raise exception 'Only growers have a card to withdraw';
@@ -114,7 +114,7 @@ returns void
 language plpgsql security definer set search_path = public as $$
 begin
   if not exists (select 1 from listings where id = p_listing_id and developer_id = auth.uid()) then
-    raise exception 'Only the app''s builder can delete its card';
+    raise exception 'Only the builder of this Opus can delete its card';
   end if;
   if exists (select 1 from connection_requests where listing_id = p_listing_id)
      or exists (select 1 from partnerships where listing_id = p_listing_id) then
@@ -138,7 +138,7 @@ returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if exists (select 1 from listings where id = new.listing_id and withdrawn_at is not null) then
-    raise exception 'This app has been withdrawn from Crescopus';
+    raise exception 'This Opus has been withdrawn from Crescopus';
   end if;
   if exists (select 1 from profiles where id = new.grower_id and grower_withdrawn_at is not null) then
     raise exception 'This grower has withdrawn their card from Crescopus';

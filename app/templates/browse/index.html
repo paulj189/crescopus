@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% from "browse/_macros.html" import card %}
-{% block title %}{{ "Growers" if tab == "growers" else "Builders & apps" }} — Crescopus{% endblock %}
+{% block title %}{{ "Growers" if tab == "growers" else "Builders & Opuses" }} — Crescopus{% endblock %}
 {% block main_class %}app-main-wide{% endblock %}
 {% block content %}
-{% set filter_count = (needs | length) + (offers | length) + (1 if verified_only else 0) %}
+{% set filter_count = (needs | length) + (offers | length) + (types | length) + (1 if verified_only else 0) %}
 <div class="cu-browse">
   <div class="cu-browse-head">
     <h1>Browse</h1>
     {% if tabs | length > 1 %}
     <nav class="cu-seg" aria-label="Browse">
-      <a href="{{ url_for('browse.index', tab='builders') }}" {% if tab == 'builders' %}aria-current="page"{% endif %}>Builders &amp; apps</a>
+      <a href="{{ url_for('browse.index', tab='builders') }}" {% if tab == 'builders' %}aria-current="page"{% endif %}>Builders &amp; Opuses</a>
       <a href="{{ url_for('browse.index', tab='growers') }}" {% if tab == 'growers' %}aria-current="page"{% endif %}>Growers</a>
     </nav>
     {% else %}
-    <p class="cu-muted">{{ "Growers" if tab == "growers" else "Builders & apps" }}</p>
+    <p class="cu-muted">{{ "Growers" if tab == "growers" else "Builders & Opuses" }}</p>
     {% endif %}
   </div>
 
@@ -23,6 +23,14 @@
     <details class="cu-filters" open>
       <summary class="cu-filters-toggle">Filters{% if filter_count %} ({{ filter_count }}){% endif %}</summary>
       <div class="cu-filters-body">
+        {% if type_options %}
+        <fieldset>
+          <legend class="cu-section-label">Type</legend>
+          {% for value, label in type_options %}
+            <label class="cu-check"><input type="checkbox" name="type" value="{{ value }}" {% if value in types %}checked{% endif %}> {{ label }}</label>
+          {% endfor %}
+        </fieldset>
+        {% endif %}
         <fieldset>
           <legend class="cu-section-label">Trust</legend>
           <label class="cu-check"><input type="checkbox" name="verified" value="1" {% if verified_only %}checked{% endif %}> ID verified only</label>
@@ -51,9 +59,9 @@
         <label class="cu-search">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           <span class="cu-sr">Search</span>
-          <input type="search" name="q" value="{{ q }}" placeholder="{{ 'Search growers' if tab == 'growers' else 'Search apps, categories' }}">
+          <input type="search" name="q" value="{{ q }}" placeholder="{{ 'Search growers' if tab == 'growers' else 'Search names, categories' }}">
         </label>
-        <span class="cu-muted cu-small">{{ cards | length }} {{ "grower" if tab == "growers" else "app" }}{{ "" if cards | length == 1 else "s" }}</span>
+        <span class="cu-muted cu-small">{{ cards | length }} {{ "grower" if tab == "growers" else "listing" }}{{ "" if cards | length == 1 else "s" }}</span>
       </div>
 
       {% if cards %}

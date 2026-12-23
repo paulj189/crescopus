@@ -37,7 +37,7 @@ def index():
     # Your card(s)
     my_apps = []
     if profile.get("is_developer"):
-        my_apps = (supabase.table("listings").select("id,title,tagline,hero_image_url,withdrawn_at")
+        my_apps = (supabase.table("listings").select("id,title,tagline,hero_image_url,withdrawn_at,listing_type")
                    .eq("developer_id", profile["id"]).order("created_at", desc=True).execute().data)
 
     # Needs your attention
@@ -50,7 +50,7 @@ def index():
         listing_titles = {l["id"]: l["title"] for l in (supabase.table("listings").select("id,title")
                           .in_("id", list(wanted)).execute().data)}
     for r in received + sent:
-        r["listing_title"] = listing_titles.get(r["listing_id"], "an app")
+        r["listing_title"] = listing_titles.get(r["listing_id"], "an Opus")
 
     plans_waiting = [p for p in plans if p["state"][0] == "you"]
     ledger_waiting = get_ledger_waiting_on_me(supabase, profile, [p["id"] for p in plans if p["active"]])

@@ -75,11 +75,11 @@ def _title(partnership):
     listing = partnership.get("listings") or {}
     if isinstance(listing, list):
         listing = listing[0] if listing else {}
-    return listing.get("title") or "your app"
+    return listing.get("title") or "your Opus"
 
 
 # ---- what each event says -------------------------------------------------------
-# kind: (subject, sentence). {who} is the person who acted, {title} the app.
+# kind: (subject, sentence). {who} is the person who acted, {title} the Opus.
 EVENTS = {
     "plan_agreed": ("{who} agreed a new version of your CrescoPlan",
                     "{who} agreed version {version} of your CrescoPlan for {title}. It's waiting for you to agree it too."),
@@ -138,7 +138,7 @@ def notify_request(recipient_id, listing_title):
     try:
         who = _actor_name()
         return _send(recipient_id, f"{who} wants to start a CrescoPlan with you",
-                     f"{who} sent you a connection request about {listing_title or 'an app'}. "
+                     f"{who} sent you a connection request about {listing_title or 'an Opus'}. "
                      "You can read it and decide whether to accept. There's no obligation.",
                      external_url("dashboard.index"))
     except Exception:  # noqa: BLE001
@@ -186,7 +186,7 @@ def notify_plan_limit(builder_id, listing_title):
     try:
         who = _actor_name()
         return _send(builder_id, f"{who} wants to start a CrescoPlan, but you're at your limit",
-                     f"{who} tried to accept your connection request about {listing_title or 'your app'}, "
+                     f"{who} tried to accept your connection request about {listing_title or 'your Opus'}, "
                      "but your account has no free CrescoPlan slot (or your free trial has ended). "
                      "Subscribe or upgrade on your Account page, or end or pause another CrescoPlan, "
                      "and ask them to accept again.",
